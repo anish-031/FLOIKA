@@ -37,7 +37,7 @@ export function Hero({
   }, [scene]);
 
   return (
-    <section id="top" ref={stage} className="relative h-[100svh] overflow-hidden">
+    <section id="top" ref={stage} className="relative flex h-[100svh] flex-col overflow-hidden">
       <div className="absolute inset-0 overflow-hidden">
         {scene ? (
           <div data-depth="12" className="absolute -inset-[4%]">
@@ -81,12 +81,12 @@ export function Hero({
             <ProofStamp />
           </div>
         </div>
-        <div className="absolute inset-x-0 bottom-0 flex h-[46%] items-end justify-center gap-[2vw] px-2 pb-3 md:h-[52%]">
+        <div className="mt-auto flex min-h-0 w-full flex-1 items-end justify-center gap-[2vw] pb-2">
           {figures.map((member, index) => (
             <div
               key={member.id}
               data-depth={index === 1 ? 18 : 34}
-              className={`relative h-full ${index === 1 ? "z-10 w-[36%] max-w-[340px]" : "w-[28%] max-w-[240px]"}`}
+              className={`relative h-full min-h-0 ${index === 1 ? "z-10 w-[36%] max-w-[340px]" : "w-[28%] max-w-[240px]"}`}
             >
               <Figure member={member} priority={index === 1} className="h-full w-full" />
             </div>
