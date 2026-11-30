@@ -4,18 +4,16 @@ import { useEffect, useRef } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import type { CastMember } from "@/lib/slots";
-import { Figure } from "@/components/figure";
 import { SectionLabel } from "@/components/marks";
 
 gsap.registerPlugin(ScrollTrigger);
 
-export function Lore({ scene, figure }: { scene: string | null; figure: CastMember }) {
+export function Lore({ scene }: { scene: string | null }) {
   const plate = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const node = plate.current;
-    if (!node || scene) return;
+    if (!node) return;
     const mm = gsap.matchMedia();
     mm.add("(min-width: 900px) and (prefers-reduced-motion: no-preference)", () => {
       gsap.fromTo(
@@ -34,14 +32,13 @@ export function Lore({ scene, figure }: { scene: string | null; figure: CastMemb
       );
     });
     return () => mm.revert();
-  }, [scene]);
+  }, []);
 
   return (
     <section id="lore" className="relative overflow-hidden px-5 py-20 md:px-10 md:py-32">
-      {scene ? <Image src={scene} alt="" fill className="object-cover" sizes="100vw" /> : null}
-      <div className={`relative grid items-end gap-10 lg:grid-cols-12 ${scene ? "min-h-[70vh] bg-yellow/80 p-6 md:p-10" : ""}`}>
+      <div className="relative grid items-end gap-10 lg:grid-cols-12">
         <div className="lg:col-span-6">
-          <SectionLabel index="04">Lore</SectionLabel>
+          <SectionLabel index="06">Lore</SectionLabel>
           <h2 className="font-display text-[clamp(2.6rem,6vw,5.2rem)] leading-[0.9] font-extrabold tracking-[-0.045em]">
             The shift is the story.
           </h2>
@@ -52,20 +49,22 @@ export function Lore({ scene, figure }: { scene: string | null; figure: CastMemb
               the bell, and in motion.
             </p>
             <p>
-              Two legendaries lead the floor. Six rares take the heavier tasks. Ten
-              commons keep the room moving. Uncommons, the rest of each tier, and the
-              ten 1/1s are in the count. They are not on this floor.
+              Gold God and Forest Warden meet in the open. Six rares and ten commons
+              keep the rest of the shift. The ten 1/1s stay in the count, off this floor.
             </p>
           </div>
         </div>
-        {scene ? null : (
-          <div ref={plate} className="relative h-[62vh] lg:col-span-5 lg:col-start-8">
-            <Figure member={figure} className="h-full w-full" />
-            <p className="mt-3 font-mono text-[0.72rem] tracking-[0.16em] uppercase">
-              {figure.label} · full figure
-            </p>
-          </div>
-        )}
+        <div ref={plate} className="relative aspect-[16/10] overflow-hidden border border-ink/15 bg-obsidian lg:col-span-6 lg:aspect-auto lg:min-h-[520px]">
+          {scene ? (
+            <Image
+              src={scene}
+              alt="Gold God and Forest Warden facing each other"
+              fill
+              sizes="(max-width: 1024px) 100vw, 50vw"
+              className="object-cover"
+            />
+          ) : null}
+        </div>
       </div>
     </section>
   );

@@ -40,17 +40,20 @@ export function Figure({
   className?: string;
   priority?: boolean;
 }) {
-  const label = `${member.label}, full-body plate`;
+  const label = `${member.label}, ${member.activity.toLowerCase()}`;
   return (
     <div className={`relative ${className}`} role="img" aria-label={label}>
+      {member.fringe ? (
+        <span className="absolute bottom-[2%] left-1/2 h-4 w-[70%] -translate-x-1/2 rounded-full bg-[#fff6cc]/80 blur-md" aria-hidden />
+      ) : null}
       {member.src ? (
         <Image
           src={member.src}
           alt={label}
           fill
-          sizes="(max-width: 768px) 40vw, 18vw"
+          sizes="(max-width: 768px) 46vw, 220px"
           priority={priority}
-          className="object-contain object-bottom"
+          className={`object-contain object-bottom ${member.fringe ? "drop-shadow-[0_14px_12px_rgba(255,246,214,0.72)]" : "drop-shadow-[0_12px_10px_rgba(22,20,15,0.28)]"}`}
         />
       ) : (
         <StandIn pose={member.pose} rarity={member.rarity} />

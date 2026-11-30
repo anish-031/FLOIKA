@@ -21,7 +21,7 @@ export function Hero({
     if (!node) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const fine = window.matchMedia("(pointer: fine)").matches;
-    if (reduce || !fine || scene) return;
+    if (reduce || !fine) return;
     const layers = Array.from(node.querySelectorAll<HTMLElement>("[data-depth]"));
     const onMove = (event: PointerEvent) => {
       const rect = node.getBoundingClientRect();
@@ -38,13 +38,22 @@ export function Hero({
 
   return (
     <section id="top" ref={stage} className="relative flex h-[100svh] flex-col overflow-hidden">
-      <div className="absolute inset-0">
+      <div className="absolute inset-0 overflow-hidden">
         {scene ? (
-          <Image src={scene} alt="" fill priority className="object-cover" sizes="100vw" />
+          <div data-depth="12" className="absolute -inset-[4%]">
+            <Image
+              src={scene}
+              alt="FLOIKA city at golden hour, an empty plaza under a bright sky"
+              fill
+              priority
+              className="object-cover object-[center_40%]"
+              sizes="100vw"
+            />
+          </div>
         ) : (
           <div className="absolute inset-0 bg-[radial-gradient(120%_80%_at_50%_18%,#fff4a8,transparent_55%),linear-gradient(#ffe500,#f3c400)]" />
         )}
-        <div className="absolute inset-0 bg-gradient-to-b from-yellow/55 via-transparent to-yellow/80" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-yellow/50 to-transparent" />
       </div>
       <CropMarks />
       <div className="relative z-20 flex min-h-0 flex-1 flex-col px-5 pt-20 md:px-10 md:pt-24">
@@ -72,19 +81,17 @@ export function Hero({
             <ProofStamp />
           </div>
         </div>
-        {scene ? <div className="min-h-0 flex-1" /> : (
-          <div className="mt-2 flex min-h-0 flex-1 items-end justify-center gap-[3vw] pb-3">
-            {figures.map((member, index) => (
-              <div
-                key={member.id}
-                data-depth={index === 1 ? 14 : 26}
-                className={`relative h-full max-h-[52vh] ${index === 1 ? "z-10 w-[30%] max-w-[280px]" : "w-[24%] max-w-[210px]"}`}
-              >
-                <Figure member={member} priority={index === 1} className="h-full w-full" />
-              </div>
-            ))}
-          </div>
-        )}
+        <div className="mt-2 flex min-h-0 flex-1 items-end justify-center gap-[2vw] pb-6">
+          {figures.map((member, index) => (
+            <div
+              key={member.id}
+              data-depth={index === 1 ? 18 : 34}
+              className={`relative h-full ${index === 1 ? "z-10 max-h-[40vh] w-[34%] max-w-[340px] md:max-h-[48vh]" : "max-h-[32vh] w-[26%] max-w-[240px] md:max-h-[38vh]"}`}
+            >
+              <Figure member={member} priority={index === 1} className="h-full w-full" />
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );

@@ -18,36 +18,45 @@ export type CastMember = {
   rarity: ShownRarity;
   number: number;
   label: string;
+  activity: string;
   pose: Pose;
+  fringe: boolean;
   src: string | null;
 };
 
-export type SceneName = "hero" | "lineup" | "lore" | "work" | "hangout" | "action";
+export type SceneName =
+  | "hero"
+  | "lineup"
+  | "crew"
+  | "rooftop"
+  | "market"
+  | "showdown"
+  | "crowd";
 
 export type SceneMap = Record<SceneName, string | null>;
 
 const CAST: Array<Omit<CastMember, "src"> & { file: string }> = [
-  { id: "legendary-01", rarity: "Legendary", number: 1, label: "Legendary 01", pose: "stand", file: "cast/legendary-01" },
-  { id: "legendary-02", rarity: "Legendary", number: 2, label: "Legendary 02", pose: "lean", file: "cast/legendary-02" },
-  { id: "rare-01", rarity: "Rare", number: 1, label: "Rare 01", pose: "haul", file: "cast/rare-01" },
-  { id: "rare-02", rarity: "Rare", number: 2, label: "Rare 02", pose: "reach", file: "cast/rare-02" },
-  { id: "rare-03", rarity: "Rare", number: 3, label: "Rare 03", pose: "look", file: "cast/rare-03" },
-  { id: "rare-04", rarity: "Rare", number: 4, label: "Rare 04", pose: "stride", file: "cast/rare-04" },
-  { id: "rare-05", rarity: "Rare", number: 5, label: "Rare 05", pose: "talk", file: "cast/rare-05" },
-  { id: "rare-06", rarity: "Rare", number: 6, label: "Rare 06", pose: "stand", file: "cast/rare-06" },
-  { id: "common-01", rarity: "Common", number: 1, label: "Common 01", pose: "stride", file: "cast/common-01" },
-  { id: "common-02", rarity: "Common", number: 2, label: "Common 02", pose: "haul", file: "cast/common-02" },
-  { id: "common-03", rarity: "Common", number: 3, label: "Common 03", pose: "talk", file: "cast/common-03" },
-  { id: "common-04", rarity: "Common", number: 4, label: "Common 04", pose: "sit", file: "cast/common-04" },
-  { id: "common-05", rarity: "Common", number: 5, label: "Common 05", pose: "look", file: "cast/common-05" },
-  { id: "common-06", rarity: "Common", number: 6, label: "Common 06", pose: "lean", file: "cast/common-06" },
-  { id: "common-07", rarity: "Common", number: 7, label: "Common 07", pose: "reach", file: "cast/common-07" },
-  { id: "common-08", rarity: "Common", number: 8, label: "Common 08", pose: "stand", file: "cast/common-08" },
-  { id: "common-09", rarity: "Common", number: 9, label: "Common 09", pose: "stride", file: "cast/common-09" },
-  { id: "common-10", rarity: "Common", number: 10, label: "Common 10", pose: "talk", file: "cast/common-10" },
+  { id: "gold-god", rarity: "Legendary", number: 1, label: "Gold God", activity: "Celebrating", pose: "reach", fringe: true, file: "cast/gold-god" },
+  { id: "forest-warden", rarity: "Legendary", number: 2, label: "Forest Warden", activity: "Tending", pose: "stand", fringe: true, file: "cast/forest-warden" },
+  { id: "fox-ears", rarity: "Rare", number: 31, label: "Fox Ears", activity: "Skating", pose: "stride", fringe: false, file: "cast/fox-ears" },
+  { id: "cyber-visor", rarity: "Rare", number: 32, label: "Cyber Visor", activity: "Gaming", pose: "look", fringe: false, file: "cast/cyber-visor" },
+  { id: "elf-gem", rarity: "Rare", number: 33, label: "Elf Gem", activity: "Painting", pose: "reach", fringe: false, file: "cast/elf-gem" },
+  { id: "pompadour", rarity: "Rare", number: 34, label: "Pompadour", activity: "On the decks", pose: "talk", fringe: false, file: "cast/pompadour" },
+  { id: "builder", rarity: "Rare", number: 39, label: "Builder", activity: "Building", pose: "haul", fringe: false, file: "cast/builder" },
+  { id: "oni-mask", rarity: "Rare", number: 45, label: "Oni Mask", activity: "Fighting", pose: "stride", fringe: false, file: "cast/oni-mask" },
+  { id: "buzz-fade", rarity: "Common", number: 311, label: "Buzz Fade", activity: "Working", pose: "haul", fringe: false, file: "cast/buzz-fade" },
+  { id: "carrier", rarity: "Common", number: 312, label: "Carrier", activity: "Carrying", pose: "haul", fringe: false, file: "cast/carrier" },
+  { id: "beanie", rarity: "Common", number: 313, label: "Beanie", activity: "Coffee", pose: "stand", fringe: false, file: "cast/beanie" },
+  { id: "backwards-cap", rarity: "Common", number: 315, label: "Backwards Cap", activity: "Basketball", pose: "reach", fringe: false, file: "cast/backwards-cap" },
+  { id: "locs", rarity: "Common", number: 318, label: "Locs", activity: "Dancing", pose: "stride", fringe: false, file: "cast/locs" },
+  { id: "shades", rarity: "Common", number: 319, label: "Wavy Shades", activity: "Photographing", pose: "look", fringe: false, file: "cast/shades" },
+  { id: "cornrows", rarity: "Common", number: 320, label: "Cornrows", activity: "Walking", pose: "stride", fringe: false, file: "cast/cornrows" },
+  { id: "reader", rarity: "Common", number: 323, label: "Long Hair", activity: "Reading", pose: "sit", fringe: false, file: "cast/reader" },
+  { id: "curly", rarity: "Common", number: 326, label: "Curly Glasses", activity: "Celebrating", pose: "reach", fringe: false, file: "cast/curly" },
+  { id: "cook", rarity: "Common", number: 331, label: "Man Bun", activity: "Cooking", pose: "haul", fringe: false, file: "cast/cook" },
 ];
 
-const SCENES: SceneName[] = ["hero", "lineup", "lore", "work", "hangout", "action"];
+const SCENES: SceneName[] = ["hero", "lineup", "crew", "rooftop", "market", "showdown", "crowd"];
 
 function findPublic(base: string): string | null {
   for (const ext of [".webp", ".png", ".jpg", ".jpeg", ".avif"]) {
@@ -69,4 +78,10 @@ export function loadScenes(): SceneMap {
     map[name] = findPublic(`scenes/${name}`);
     return map;
   }, {} as SceneMap);
+}
+
+export function findCast(cast: CastMember[], id: string): CastMember {
+  const member = cast.find((item) => item.id === id);
+  if (!member) throw new Error(`Missing cast member ${id}`);
+  return member;
 }

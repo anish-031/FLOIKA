@@ -1,7 +1,8 @@
 export const navLinks = [
   { href: "#lore", label: "Lore" },
   { href: "#count", label: "Count" },
-  { href: "#shift", label: "Shift" },
+  { href: "#lineup", label: "Lineup" },
+  { href: "#crew", label: "Crew" },
   { href: "#cast", label: "Cast" },
   { href: "#roadmap", label: "Roadmap" },
   { href: "#faq", label: "FAQ" },

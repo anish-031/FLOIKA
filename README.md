@@ -21,18 +21,17 @@ The page is built for full-body plates and finished scenes, not square PFP tiles
 
 Scenes (full compositions — when present they replace the stand-in figures in that frame):
 
-- `public/scenes/hero`
-- `public/scenes/lineup`
-- `public/scenes/lore`
-- `public/scenes/work`
-- `public/scenes/hangout`
-- `public/scenes/action`
+- `public/scenes/hero.webp` — empty FLOIKA city
+- `public/scenes/lineup.webp` — wide tier lineup
+- `public/scenes/crew.webp` — rooftop group
+- `public/scenes/rooftop.webp`, `market.webp`, `showdown.webp`
+- `public/scenes/crowd.webp` — all eighteen in the night market
 
-Cast (individual posed figures, transparent backgrounds work best). Eighteen plates: two legendary, six rare, ten common. 1/1 artwork is not shown.
+Cast cutouts (transparent WebP). Eighteen figures: Gold God, Forest Warden, six rares, ten commons. 1/1 artwork is not shown.
 
-- `public/cast/legendary-01` and `legendary-02`
-- `public/cast/rare-01` through `rare-06`
-- `public/cast/common-01` through `common-10`
+- `public/cast/gold-god.webp`, `forest-warden.webp`
+- `public/cast/fox-ears.webp`, `cyber-visor.webp`, `elf-gem.webp`, `pompadour.webp`, `builder.webp`, `oni-mask.webp`
+- `public/cast/buzz-fade.webp`, `carrier.webp`, `beanie.webp`, `backwards-cap.webp`, `locs.webp`, `shades.webp`, `cornrows.webp`, `reader.webp`, `curly.webp`, `cook.webp`
 
 Until those files exist, the page draws full-body stand-ins in the same frames.
 

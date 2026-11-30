@@ -58,16 +58,16 @@ export function CastGallery({ cast }: { cast: CastMember[] }) {
                   number: member.number,
                   src: member.src,
                   alt: `${member.label}, full-body plate`,
-                  blurb: plateCopy(member.rarity),
+                  blurb: `${member.label} — ${member.activity.toLowerCase()}. ${plateCopy(member.rarity)}`,
                 })
               }
-              className="w-full text-left"
+              className="group w-full text-left"
             >
-              <span className="relative block h-64 sm:h-72">
+              <span className="relative block h-72 transition-transform duration-300 ease-out group-hover:-translate-y-2 motion-reduce:transition-none sm:h-80">
                 <Figure member={member} className="h-full w-full" />
               </span>
               <span className="mt-2 block font-mono text-[0.65rem] tracking-[0.14em] uppercase text-ink-soft">
-                {member.rarity}
+                {member.rarity} · {member.activity}
               </span>
               <span className="font-display text-lg leading-tight font-semibold">{member.label}</span>
             </button>
