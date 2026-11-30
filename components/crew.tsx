@@ -20,7 +20,7 @@ export function Crew({ src }: { src: string | null }) {
             alt="Nine FLOIKA crew members together on a rooftop"
             fill
             sizes="100vw"
-            className="object-cover"
+            className="object-cover object-center"
           />
         ) : null}
       </div>

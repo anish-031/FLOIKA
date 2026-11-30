@@ -25,9 +25,10 @@ Scenes (full compositions — when present they replace the stand-in figures in 
 - `public/scenes/lineup.webp` — wide tier lineup
 - `public/scenes/crew.webp` — rooftop group
 - `public/scenes/rooftop.webp`, `market.webp`, `showdown.webp`
-- `public/scenes/crowd.webp` — all eighteen in the night market
+- `public/scenes/crowd.webp` — clan poster, same file as the lineup until a separate plate arrives
+- `public/scenes/poster-mobile.webp` — vertical poster. On screens under 768px, lineup and community use it through a picture element. Until the file exists, those sections keep the landscape plate, centred on Gold God.
 
-Cast cutouts (transparent WebP). Eighteen figures: Gold God, Forest Warden, six rares, ten commons. 1/1 artwork is not shown.
+Cast cutouts (transparent WebP). Fourteen sigma figures: Gold God, Forest Warden, six rares, six commons. 1/1 artwork is not shown.
 
 - `public/cast/gold-god.webp`, `forest-warden.webp`
 - `public/cast/fox-ears.webp`, `cyber-visor.webp`, `elf-gem.webp`, `pompadour.webp`, `builder.webp`, `oni-mask.webp`

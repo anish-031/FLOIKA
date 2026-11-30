@@ -8,7 +8,7 @@ export function Footer() {
           </p>
           <p className="mt-3 max-w-sm text-sm text-yellow/75">
             A 1,000-piece portrait collection. This floor shows a shift of two
-            legendaries, six rares, and ten commons.
+            legendaries, six rares, and six commons.
           </p>
         </div>
         <nav className="flex gap-6 font-mono text-xs tracking-[0.16em] uppercase" aria-label="Social">

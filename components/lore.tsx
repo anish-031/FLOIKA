@@ -49,7 +49,7 @@ export function Lore({ scene }: { scene: string | null }) {
               the bell, and in motion.
             </p>
             <p>
-              Gold God and Forest Warden meet in the open. Six rares and ten commons
+              Gold God and Forest Warden meet in the open. Six rares and six commons
               keep the rest of the shift. The ten 1/1s stay in the count, off this floor.
             </p>
           </div>
@@ -61,7 +61,7 @@ export function Lore({ scene }: { scene: string | null }) {
               alt="Gold God and Forest Warden facing each other"
               fill
               sizes="(max-width: 1024px) 100vw, 50vw"
-              className="object-cover"
+              className="object-cover object-center"
             />
           ) : null}
         </div>

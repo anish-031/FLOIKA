@@ -24,7 +24,7 @@ const jsonLd = {
   "@type": "CreativeWork",
   name: "FLOIKA",
   description:
-    "A 1,000-piece portrait collection. This floor shows two legendaries, six rares, and ten commons in the city.",
+    "A 1,000-piece portrait collection. This floor shows two legendaries, six rares, and six commons in the city.",
   genre: "Portrait collection",
 };
 
@@ -49,7 +49,7 @@ export default function Page() {
       <main>
         <Hero scene={scenes.hero} figures={heroFigures} />
         <Marquee />
-        <Lineup banner={scenes.lineup} />
+        <Lineup banner={scenes.lineup} mobile={scenes.posterMobile} />
         <Filmstrip cast={cast} />
         <Crew src={scenes.crew} />
         <Activities scenes={{ rooftop: scenes.rooftop, market: scenes.market }} />
@@ -59,7 +59,7 @@ export default function Page() {
         <Roadmap />
         <Team />
         <Faq />
-        <Community src={scenes.crowd} />
+        <Community src={scenes.crowd} mobile={scenes.posterMobile} />
         <Finale />
       </main>
       <Footer />

@@ -31,32 +31,29 @@ export type SceneName =
   | "rooftop"
   | "market"
   | "showdown"
-  | "crowd";
+  | "crowd"
+  | "posterMobile";
 
 export type SceneMap = Record<SceneName, string | null>;
 
 const CAST: Array<Omit<CastMember, "src"> & { file: string }> = [
-  { id: "gold-god", rarity: "Legendary", number: 1, label: "Gold God", activity: "Celebrating", pose: "reach", fringe: true, file: "cast/gold-god" },
-  { id: "forest-warden", rarity: "Legendary", number: 2, label: "Forest Warden", activity: "Tending", pose: "stand", fringe: true, file: "cast/forest-warden" },
-  { id: "fox-ears", rarity: "Rare", number: 31, label: "Fox Ears", activity: "Skating", pose: "stride", fringe: false, file: "cast/fox-ears" },
-  { id: "cyber-visor", rarity: "Rare", number: 32, label: "Cyber Visor", activity: "Gaming", pose: "look", fringe: false, file: "cast/cyber-visor" },
-  { id: "elf-gem", rarity: "Rare", number: 33, label: "Elf Gem", activity: "Painting", pose: "reach", fringe: false, file: "cast/elf-gem" },
-  { id: "pompadour", rarity: "Rare", number: 34, label: "Pompadour", activity: "On the decks", pose: "talk", fringe: false, file: "cast/pompadour" },
-  { id: "builder", rarity: "Rare", number: 39, label: "Builder", activity: "Building", pose: "haul", fringe: false, file: "cast/builder" },
-  { id: "oni-mask", rarity: "Rare", number: 45, label: "Oni Mask", activity: "Fighting", pose: "stride", fringe: false, file: "cast/oni-mask" },
-  { id: "buzz-fade", rarity: "Common", number: 311, label: "Buzz Fade", activity: "Working", pose: "haul", fringe: false, file: "cast/buzz-fade" },
-  { id: "carrier", rarity: "Common", number: 312, label: "Carrier", activity: "Carrying", pose: "haul", fringe: false, file: "cast/carrier" },
-  { id: "beanie", rarity: "Common", number: 313, label: "Beanie", activity: "Coffee", pose: "stand", fringe: false, file: "cast/beanie" },
-  { id: "backwards-cap", rarity: "Common", number: 315, label: "Backwards Cap", activity: "Basketball", pose: "reach", fringe: false, file: "cast/backwards-cap" },
-  { id: "locs", rarity: "Common", number: 318, label: "Locs", activity: "Dancing", pose: "stride", fringe: false, file: "cast/locs" },
-  { id: "shades", rarity: "Common", number: 319, label: "Wavy Shades", activity: "Photographing", pose: "look", fringe: false, file: "cast/shades" },
-  { id: "cornrows", rarity: "Common", number: 320, label: "Cornrows", activity: "Walking", pose: "stride", fringe: false, file: "cast/cornrows" },
-  { id: "reader", rarity: "Common", number: 323, label: "Long Hair", activity: "Reading", pose: "sit", fringe: false, file: "cast/reader" },
-  { id: "curly", rarity: "Common", number: 326, label: "Curly Glasses", activity: "Celebrating", pose: "reach", fringe: false, file: "cast/curly" },
-  { id: "cook", rarity: "Common", number: 331, label: "Man Bun", activity: "Cooking", pose: "haul", fringe: false, file: "cast/cook" },
+  { id: "gold-god", rarity: "Legendary", number: 1, label: "Gold God", activity: "Leader", pose: "stand", fringe: true, file: "cast/gold-god" },
+  { id: "forest-warden", rarity: "Legendary", number: 2, label: "Forest Warden", activity: "Sigma", pose: "stand", fringe: true, file: "cast/forest-warden" },
+  { id: "fox-ears", rarity: "Rare", number: 31, label: "Fox Ears", activity: "Sigma", pose: "stand", fringe: false, file: "cast/fox-ears" },
+  { id: "cyber-visor", rarity: "Rare", number: 32, label: "Cyber Visor", activity: "Still", pose: "stand", fringe: false, file: "cast/cyber-visor" },
+  { id: "elf-gem", rarity: "Rare", number: 33, label: "Elf Gem", activity: "Look back", pose: "look", fringe: false, file: "cast/elf-gem" },
+  { id: "pompadour", rarity: "Rare", number: 34, label: "Pompadour", activity: "Crossed", pose: "stand", fringe: false, file: "cast/pompadour" },
+  { id: "builder", rarity: "Rare", number: 39, label: "Builder", activity: "Sigma", pose: "stand", fringe: false, file: "cast/builder" },
+  { id: "oni-mask", rarity: "Rare", number: 45, label: "Oni Mask", activity: "Still", pose: "stand", fringe: false, file: "cast/oni-mask" },
+  { id: "beanie", rarity: "Common", number: 313, label: "Beanie", activity: "Sigma", pose: "stand", fringe: false, file: "cast/beanie" },
+  { id: "backwards-cap", rarity: "Common", number: 315, label: "Backwards Cap", activity: "Crossed", pose: "stand", fringe: false, file: "cast/backwards-cap" },
+  { id: "locs", rarity: "Common", number: 318, label: "Locs", activity: "Sigma", pose: "stand", fringe: false, file: "cast/locs" },
+  { id: "shades", rarity: "Common", number: 319, label: "Wavy Shades", activity: "Still", pose: "stand", fringe: false, file: "cast/shades" },
+  { id: "reader", rarity: "Common", number: 323, label: "Long Hair", activity: "Look back", pose: "look", fringe: false, file: "cast/reader" },
+  { id: "curly", rarity: "Common", number: 326, label: "Curly Glasses", activity: "Sigma", pose: "stand", fringe: false, file: "cast/curly" },
 ];
 
-const SCENES: SceneName[] = ["hero", "lineup", "crew", "rooftop", "market", "showdown", "crowd"];
+const SCENES: SceneName[] = ["hero", "lineup", "crew", "rooftop", "market", "showdown", "crowd", "posterMobile"];
 
 function findPublic(base: string): string | null {
   for (const ext of [".webp", ".png", ".jpg", ".jpeg", ".avif"]) {
@@ -75,7 +72,7 @@ export function loadCast(): CastMember[] {
 
 export function loadScenes(): SceneMap {
   return SCENES.reduce((map, name) => {
-    map[name] = findPublic(`scenes/${name}`);
+    map[name] = findPublic(name === "posterMobile" ? "scenes/poster-mobile" : `scenes/${name}`);
     return map;
   }, {} as SceneMap);
 }

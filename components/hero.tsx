@@ -46,7 +46,7 @@ export function Hero({
               alt="FLOIKA city at golden hour, an empty plaza under a bright sky"
               fill
               priority
-              className="object-cover object-[center_40%]"
+              className="object-cover object-center"
               sizes="100vw"
             />
           </div>
@@ -68,7 +68,7 @@ export function Hero({
             </h1>
             <p className="mt-3 max-w-md text-sm leading-snug md:mt-4 md:text-lg">
               A yellow room with a shift already in it. Two legendaries, six rares,
-              ten commons — caught working, waiting, and moving.
+              six commons — caught working, waiting, and moving.
             </p>
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <MintButton />

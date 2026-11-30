@@ -21,10 +21,10 @@ export function CastGallery({ cast }: { cast: CastMember[] }) {
       <SectionLabel index="05">The cast on the floor</SectionLabel>
       <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
         <h2 className="max-w-xl font-display text-[clamp(2.4rem,5vw,4.8rem)] leading-[0.9] font-extrabold tracking-[-0.045em]">
-          Eighteen plates. Not the thousand.
+          Fourteen plates. Not the thousand.
         </h2>
         <p className="max-w-sm text-ink-soft">
-          Two legendary, six rare, ten common. The ten 1/1s are in the count and off this floor.
+          Two legendary, six rare, six common. The ten 1/1s are in the count and off this floor.
         </p>
       </div>
       <div className="mt-8 flex flex-wrap gap-2" role="tablist" aria-label="Rarity">
@@ -82,5 +82,5 @@ export function CastGallery({ cast }: { cast: CastMember[] }) {
 function plateCopy(rarity: ShownRarity) {
   if (rarity === "Legendary") return "One of two legendary plates on the floor. Full figure, not a square crop.";
   if (rarity === "Rare") return "One of six rare plates in this shift. The wider rare count is eighty.";
-  return "One of ten commons shown here. Six hundred and ninety keep the room standing.";
+  return "One of six commons in this clan frame. Six hundred and ninety keep the room standing.";
 }
