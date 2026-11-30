@@ -1,6 +1,8 @@
 # FLOIKA
 
-Marketing site for FLOIKA, a 1,000-piece portrait collection. Ten portraits are 1/1, twenty are legendary, and the rest of the supply (80 rare, 200 uncommon, 690 common) is counted here and joins the public index when the mint window opens. The site does not connect a wallet.
+Marketing site for FLOIKA, a 1,000-piece portrait collection. Ten portraits are 1/1, twenty are legendary, and the rest of the supply (80 rare, 200 uncommon, 690 common) is counted here and joins the public index when the mint window opens.
+
+Accounts sign in with X, Discord, or Google, and can link a Robinhood Chain wallet with a signature. Raids are checked on the server. Keys, callback URLs, and the X API access the checks need are in [SETUP.md](SETUP.md). Without those keys the site runs in demo mode. Copy `.env.example` to `.env.local` before `npm run dev`.
 
 The theme is a yellow proofing room: signal yellow, ink, and a magma accent. Portraits are treated like printer’s proofs — crop marks, sheet numbers, and a light table — rather than a dark cinematic space.
 

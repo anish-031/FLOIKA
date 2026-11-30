@@ -52,7 +52,6 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <>
       <div className="pointer-events-none fixed top-0 right-0 left-0 z-[65] h-[3px] origin-left bg-magma" ref={bar} style={{ transform: "scaleX(0)" }} aria-hidden />
-      <div className="grain" aria-hidden />
       {children}
     </>
   );

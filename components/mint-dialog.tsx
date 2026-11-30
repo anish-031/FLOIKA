@@ -31,9 +31,9 @@ export function MintButton({ className = "" }: { className?: string }) {
               Mint coming soon
             </DialogTitle>
             <DialogDescription className="text-base leading-relaxed text-ink-soft">
-              The 1,000 portraits are not for sale on this page. There is no wallet
-              to connect and no transaction to sign. When the window opens, the date
-              lands here first, then on X and Discord.
+              The 1,000 portraits are not for sale on this page. A wallet here only
+              links an address to your account. It does not sign a transaction.
+              When the window opens, the date lands here first, then on X and Discord.
             </DialogDescription>
           </DialogHeader>
           <dl className="grid grid-cols-2 gap-px bg-ink/15 font-mono text-xs tracking-[0.14em] uppercase">

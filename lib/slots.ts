@@ -59,7 +59,8 @@ const SCENES: SceneName[] = ["hero", "lineup", "crew", "rooftop", "market", "sho
 function findPublic(base: string): string | null {
   for (const ext of [".webp", ".png", ".jpg", ".jpeg", ".avif"]) {
     const rel = `${base}${ext}`;
-    if (fs.existsSync(path.join(process.cwd(), "public", rel))) return `/${rel}`;
+    const abs = path.join(process.cwd(), "public", rel);
+    if (fs.existsSync(abs)) return `/${rel}?v=${Math.floor(fs.statSync(abs).mtimeMs)}`;
   }
   return null;
 }

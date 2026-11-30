@@ -11,7 +11,9 @@ export function Footer() {
             legendaries, six rares, and six commons.
           </p>
         </div>
-        <nav className="flex gap-6 font-mono text-xs tracking-[0.16em] uppercase" aria-label="Social">
+        <nav className="flex flex-wrap gap-6 font-mono text-xs tracking-[0.16em] uppercase" aria-label="Social">
+          <a href="/raids" className="hover:text-magma">Raids</a>
+          <a href="/signin" className="hover:text-magma">Sign in</a>
           <a href="https://x.com" target="_blank" rel="noreferrer" className="hover:text-magma">
             X
             <span className="sr-only"> (placeholder)</span>

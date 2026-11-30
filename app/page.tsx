@@ -14,6 +14,7 @@ import { Lore } from "@/components/lore";
 import { Marquee } from "@/components/marquee";
 import { Nav } from "@/components/nav";
 import { Providers } from "@/components/providers";
+import { RaidsBand } from "@/components/raids-band";
 import { Roadmap } from "@/components/roadmap";
 import { Supply } from "@/components/supply";
 import { Team } from "@/components/team";
@@ -59,6 +60,7 @@ export default function Page() {
         <Roadmap />
         <Team />
         <Faq />
+        <RaidsBand />
         <Community src={scenes.crowd} mobile={scenes.posterMobile} />
         <Finale sky={scenes.sky} />
       </main>

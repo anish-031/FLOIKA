@@ -1,11 +1,12 @@
 export const navLinks = [
-  { href: "#lore", label: "Lore" },
-  { href: "#count", label: "Count" },
-  { href: "#lineup", label: "Lineup" },
-  { href: "#crew", label: "Crew" },
-  { href: "#cast", label: "Cast" },
-  { href: "#roadmap", label: "Roadmap" },
-  { href: "#faq", label: "FAQ" },
+  { href: "/#lore", label: "Lore" },
+  { href: "/#count", label: "Count" },
+  { href: "/#lineup", label: "Lineup" },
+  { href: "/#crew", label: "Crew" },
+  { href: "/#cast", label: "Cast" },
+  { href: "/raids", label: "Raids" },
+  { href: "/#roadmap", label: "Roadmap" },
+  { href: "/#faq", label: "FAQ" },
 ] as const;
 
 export const marqueeItems = [
@@ -27,7 +28,7 @@ export const roadmap = [
   {
     index: "02",
     title: "Window",
-    body: "Mint opens on a date announced here, on X, and in Discord. No wallet on this site, and no surprise mechanics.",
+    body: "Mint opens on a date announced here, on X, and in Discord. You can open an account and link a Robinhood Chain wallet before that. The mint itself does not take payment on this page.",
   },
   {
     index: "03",
@@ -64,7 +65,11 @@ export const faqs = [
   },
   {
     q: "Do I connect a wallet here?",
-    a: "No. This site does not connect a wallet, sign a transaction, or take payment. It is the room, not the register.",
+    a: "You can connect a Robinhood Chain wallet and sign a message to link the address to your account. That signature is not a transaction and it does not approve a spend. The mint is still closed, and this page does not take payment.",
+  },
+  {
+    q: "How do raids work?",
+    a: "Sign in, link X, and verify a like, reply, repost, quote, or follow. The server checks the X API with your login. Points land on the leaderboard. Admins post the tasks.",
   },
   {
     q: "What is a 1/1?",
