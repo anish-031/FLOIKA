@@ -38,9 +38,10 @@ export function Activities({
                   alt={panel.title}
                   fill
                   sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="object-cover object-center"
+                  className="object-cover object-center brightness-110 saturate-125"
                 />
               ) : null}
+              <div className="pointer-events-none absolute inset-0 bg-[color-mix(in_srgb,var(--amber)_20%,transparent)] mix-blend-soft-light" />
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-obsidian/80 to-transparent p-5 text-yellow">
                 <p className="font-mono text-[0.68rem] tracking-[0.16em] uppercase">{panel.index}</p>
                 <h3 className="mt-1 font-display text-3xl font-bold tracking-tight">{panel.title}</h3>

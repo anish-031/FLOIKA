@@ -26,7 +26,8 @@ Scenes (full compositions — when present they replace the stand-in figures in 
 - `public/scenes/crew.webp` — rooftop group
 - `public/scenes/rooftop.webp`, `market.webp`, `showdown.webp`
 - `public/scenes/crowd.webp` — clan poster, same file as the lineup until a separate plate arrives
-- `public/scenes/poster-mobile.webp` — vertical poster. On screens under 768px, lineup and community use it through a picture element. Until the file exists, those sections keep the landscape plate, centred on Gold God.
+- `public/scenes/poster-mobile.webp` — vertical clan poster. Under 768px, lineup and community swap to it with a picture element.
+- `public/scenes/sky.webp` — sunrise terrace behind the closing window.
 
 Cast cutouts (transparent WebP). Fourteen sigma figures: Gold God, Forest Warden, six rares, six commons. 1/1 artwork is not shown.
 

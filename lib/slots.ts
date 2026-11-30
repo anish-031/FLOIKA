@@ -32,7 +32,8 @@ export type SceneName =
   | "market"
   | "showdown"
   | "crowd"
-  | "posterMobile";
+  | "posterMobile"
+  | "sky";
 
 export type SceneMap = Record<SceneName, string | null>;
 
@@ -53,7 +54,7 @@ const CAST: Array<Omit<CastMember, "src"> & { file: string }> = [
   { id: "curly", rarity: "Common", number: 326, label: "Curly Glasses", activity: "Sigma", pose: "stand", fringe: false, file: "cast/curly" },
 ];
 
-const SCENES: SceneName[] = ["hero", "lineup", "crew", "rooftop", "market", "showdown", "crowd", "posterMobile"];
+const SCENES: SceneName[] = ["hero", "lineup", "crew", "rooftop", "market", "showdown", "crowd", "posterMobile", "sky"];
 
 function findPublic(base: string): string | null {
   for (const ext of [".webp", ".png", ".jpg", ".jpeg", ".avif"]) {

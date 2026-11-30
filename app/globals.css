@@ -58,12 +58,12 @@
 
 :root {
   /* Palette. Swap these to retint the site. Gold, amber, and teal are the brand set. */
-  --gold: #ffd23a;
-  --amber: #ff9a1f;
-  --teal: #128a96;
-  --night: #12343a;
-  --ink-soft: #3e6268;
-  --paper: #fff8e4;
+  --gold: #ffe566;
+  --amber: #ff8f1f;
+  --teal: #0f8f9c;
+  --night: #0f2c33;
+  --ink-soft: #3a6670;
+  --paper: #fff9ec;
 
   --background: var(--gold);
   --foreground: var(--night);

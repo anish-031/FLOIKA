@@ -17,12 +17,13 @@ export function Crew({ src }: { src: string | null }) {
         {src ? (
           <Image
             src={src}
-            alt="Nine FLOIKA crew members together on a rooftop"
+            alt="The clan in front of a moonlit temple, Gold God at the centre"
             fill
             sizes="100vw"
-            className="object-cover object-center"
+            className="object-cover object-center brightness-110 saturate-125"
           />
         ) : null}
+        <div className="pointer-events-none absolute inset-0 bg-[color-mix(in_srgb,var(--amber)_24%,transparent)] mix-blend-soft-light" />
       </div>
     </section>
   );

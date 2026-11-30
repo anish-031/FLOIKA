@@ -53,7 +53,7 @@ export function Hero({
         ) : (
           <div className="absolute inset-0 bg-[radial-gradient(120%_80%_at_50%_18%,#fff4a8,transparent_55%),linear-gradient(#ffe500,#f3c400)]" />
         )}
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-yellow/50 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-yellow/40 to-transparent" />
       </div>
       <CropMarks />
       <div className="relative z-20 flex min-h-0 flex-1 flex-col px-5 pt-20 md:px-10 md:pt-24">
@@ -62,7 +62,7 @@ export function Hero({
           <p className="hidden sm:block">1,000 portraits</p>
         </div>
         <div className="mt-3 flex flex-wrap items-end justify-between gap-6">
-          <div className="max-w-xl bg-yellow/80 p-4 md:p-5">
+          <div className="max-w-xl bg-paper/92 p-4 text-ink shadow-[0_12px_40px_rgba(15,44,51,0.18)] md:p-5">
             <h1 className="font-display text-[clamp(2.7rem,11vw,7.2rem)] leading-[0.8] font-extrabold tracking-[-0.065em]">
               FLOIKA
             </h1>

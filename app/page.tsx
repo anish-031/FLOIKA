@@ -60,7 +60,7 @@ export default function Page() {
         <Team />
         <Faq />
         <Community src={scenes.crowd} mobile={scenes.posterMobile} />
-        <Finale />
+        <Finale sky={scenes.sky} />
       </main>
       <Footer />
     </Providers>

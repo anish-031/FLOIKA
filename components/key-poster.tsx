@@ -21,8 +21,6 @@ export function KeyPoster({
       <img
         src={src}
         alt={alt}
-        width={fill ? undefined : 3200}
-        height={fill ? undefined : 1440}
         loading={priority ? "eager" : "lazy"}
         decoding="async"
         className={`${frame} ${className}`}
