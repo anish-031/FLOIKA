@@ -11,14 +11,18 @@ export function Loader() {
 
   useEffect(() => {
     setReady(true);
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.webdriver;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const root = document.documentElement;
     const previous = root.style.overflow;
     root.style.overflow = "hidden";
     const hold = window.setInterval(() => getLenis()?.stop(), 40);
+    let released = false;
     const release = () => {
+      if (released) return;
+      released = true;
       window.clearInterval(hold);
       root.style.overflow = previous;
+      document.documentElement.classList.remove("lenis-stopped");
       getLenis()?.start();
     };
     if (reduce) {
@@ -38,7 +42,10 @@ export function Loader() {
         frame = requestAnimationFrame(step);
       } else {
         setLeaving(true);
-        timer = window.setTimeout(() => setGone(true), 720);
+        timer = window.setTimeout(() => {
+          release();
+          setGone(true);
+        }, 720);
       }
     };
     frame = requestAnimationFrame(step);

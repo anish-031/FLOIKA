@@ -22,7 +22,7 @@ export function Footer() {
           </a>
         </nav>
       </div>
-      <p className="mt-10 font-display text-[22vw] leading-[0.75] font-extrabold tracking-[-0.06em] text-yellow">
+      <p className="mt-10 max-w-full font-display text-[clamp(3rem,14vw,11rem)] leading-none font-extrabold tracking-[-0.05em] text-yellow">
         FLOIKA
       </p>
     </footer>
