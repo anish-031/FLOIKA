@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { navLinks } from "@/lib/content";
 import { getLenis } from "@/lib/lenis-store";
 import { AccountChip } from "@/components/account-chip";
@@ -32,19 +33,19 @@ export function Nav() {
         className="fixed top-0 right-0 left-0 z-[60] bg-yellow/85 pt-[env(safe-area-inset-top)] backdrop-blur-md"
       >
         <div className="flex h-16 items-center justify-between gap-4 px-5 md:h-[4.5rem] md:px-10">
-          <a href="/#top" className="flex items-center gap-2 font-display text-lg font-extrabold tracking-tight">
+          <Link href="/#top" className="flex items-center gap-2 font-display text-lg font-extrabold tracking-tight">
             <span className="inline-block h-2.5 w-2.5 bg-magma" aria-hidden />
             FLOIKA
-          </a>
+          </Link>
           <nav className="hidden items-center gap-4 xl:flex" aria-label="Sections">
             {navLinks.map((link) => (
-              <a
+              <Link
                 key={link.href}
                 href={link.href}
                 className="font-mono text-[0.72rem] tracking-[0.16em] uppercase"
               >
                 {link.label}
-              </a>
+              </Link>
             ))}
           </nav>
           <div className="flex items-center gap-2">

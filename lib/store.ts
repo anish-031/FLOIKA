@@ -142,7 +142,7 @@ function emptyDb(): DB {
   };
 }
 
-function usePg() {
+function dbIsPostgres() {
   return Boolean(process.env.DATABASE_URL);
 }
 
@@ -329,7 +329,7 @@ function publicIdentity(identity: Identity): Identity {
 }
 
 export async function getUser(id: string): Promise<User | null> {
-  if (usePg()) {
+  if (dbIsPostgres()) {
     await ensureSchema();
     const client = await pool();
     const res = await client.query("SELECT * FROM users WHERE id = $1", [id]);
@@ -339,7 +339,7 @@ export async function getUser(id: string): Promise<User | null> {
 }
 
 export async function listIdentities(userId: string): Promise<Identity[]> {
-  if (usePg()) {
+  if (dbIsPostgres()) {
     await ensureSchema();
     const client = await pool();
     const res = await client.query("SELECT * FROM identities WHERE user_id = $1 ORDER BY created_at", [userId]);
@@ -349,7 +349,7 @@ export async function listIdentities(userId: string): Promise<Identity[]> {
 }
 
 export async function getXIdentity(userId: string): Promise<Identity | null> {
-  if (usePg()) {
+  if (dbIsPostgres()) {
     await ensureSchema();
     const client = await pool();
     const res = await client.query("SELECT * FROM identities WHERE user_id = $1 AND provider = 'x'", [userId]);
@@ -359,7 +359,7 @@ export async function getXIdentity(userId: string): Promise<Identity | null> {
 }
 
 export async function findIdentity(provider: Social, providerAccountId: string): Promise<Identity | null> {
-  if (usePg()) {
+  if (dbIsPostgres()) {
     await ensureSchema();
     const client = await pool();
     const res = await client.query("SELECT * FROM identities WHERE provider = $1 AND provider_account_id = $2", [provider, providerAccountId]);
@@ -385,7 +385,7 @@ export async function createUserWithIdentity(input: IdentityInput): Promise<User
     createdAt: nowIso(),
   };
   const identity = identityFrom(user.id, input);
-  if (usePg()) {
+  if (dbIsPostgres()) {
     await ensureSchema();
     const client = await (await pool()).connect();
     try {
@@ -454,7 +454,7 @@ async function insertIdentity(client: { query: Pool["query"] }, identity: Identi
 }
 
 export async function linkIdentity(userId: string, input: IdentityInput): Promise<void> {
-  if (usePg()) {
+  if (dbIsPostgres()) {
     await ensureSchema();
     const client = await pool();
     const existingProvider = await client.query("SELECT id FROM identities WHERE user_id = $1 AND provider = $2", [userId, input.provider]);
@@ -484,7 +484,7 @@ export async function linkIdentity(userId: string, input: IdentityInput): Promis
 }
 
 export async function touchIdentity(identityId: string, input: IdentityInput): Promise<void> {
-  if (usePg()) {
+  if (dbIsPostgres()) {
     await ensureSchema();
     const client = await pool();
     await client.query(
@@ -521,7 +521,7 @@ export async function touchIdentity(identityId: string, input: IdentityInput): P
 }
 
 export async function updateTokens(identityId: string, tokens: { accessToken: string; refreshToken: string | null; expiresAt: number | null }) {
-  if (usePg()) {
+  if (dbIsPostgres()) {
     await ensureSchema();
     const client = await pool();
     await client.query("UPDATE identities SET access_token = $2, refresh_token = $3, expires_at = $4 WHERE id = $1", [
@@ -543,7 +543,7 @@ export async function updateTokens(identityId: string, tokens: { accessToken: st
 
 export async function unlinkIdentity(userId: string, provider: Social): Promise<{ ok: true } | { ok: false; error: string }> {
   const fail = (error: string) => ({ ok: false as const, error });
-  if (usePg()) {
+  if (dbIsPostgres()) {
     await ensureSchema();
     const client = await pool();
     const count = await client.query("SELECT COUNT(*)::int AS count FROM identities WHERE user_id = $1", [userId]);
@@ -564,7 +564,7 @@ export async function unlinkIdentity(userId: string, provider: Social): Promise<
 
 export async function setPendingLink(salt: string, userId: string) {
   const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
-  if (usePg()) {
+  if (dbIsPostgres()) {
     await ensureSchema();
     const client = await pool();
     await client.query(
@@ -581,7 +581,7 @@ export async function setPendingLink(salt: string, userId: string) {
 }
 
 export async function consumePendingLink(salt: string): Promise<string | null> {
-  if (usePg()) {
+  if (dbIsPostgres()) {
     await ensureSchema();
     const client = await pool();
     const res = await client.query("DELETE FROM pending_links WHERE salt = $1 AND expires_at > NOW() RETURNING user_id", [salt]);
@@ -595,7 +595,7 @@ export async function consumePendingLink(salt: string): Promise<string | null> {
 }
 
 export async function clearPendingLink(salt: string) {
-  if (usePg()) {
+  if (dbIsPostgres()) {
     await ensureSchema();
     const client = await pool();
     await client.query("DELETE FROM pending_links WHERE salt = $1", [salt]);
@@ -616,7 +616,7 @@ export async function createNonce(input: { userId: string; address: string; nonc
     expiresAt: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
     used: false,
   };
-  if (usePg()) {
+  if (dbIsPostgres()) {
     await ensureSchema();
     const client = await pool();
     await client.query("DELETE FROM nonces WHERE user_id = $1 OR expires_at < NOW()", [input.userId]);
@@ -634,7 +634,7 @@ export async function createNonce(input: { userId: string; address: string; nonc
 }
 
 export async function takeNonce(userId: string, nonce: string): Promise<Nonce | null> {
-  if (usePg()) {
+  if (dbIsPostgres()) {
     await ensureSchema();
     const client = await pool();
     const res = await client.query(
@@ -664,7 +664,7 @@ export async function takeNonce(userId: string, nonce: string): Promise<Nonce | 
 }
 
 export async function getWallet(userId: string): Promise<WalletLink | null> {
-  if (usePg()) {
+  if (dbIsPostgres()) {
     await ensureSchema();
     const client = await pool();
     const res = await client.query("SELECT * FROM wallets WHERE user_id = $1", [userId]);
@@ -677,7 +677,7 @@ export async function getWallet(userId: string): Promise<WalletLink | null> {
 
 export async function findWallet(address: string): Promise<WalletLink | null> {
   const key = address.toLowerCase();
-  if (usePg()) {
+  if (dbIsPostgres()) {
     await ensureSchema();
     const client = await pool();
     const res = await client.query("SELECT * FROM wallets WHERE lower(address) = $1", [key]);
@@ -690,7 +690,7 @@ export async function findWallet(address: string): Promise<WalletLink | null> {
 
 export async function linkWallet(userId: string, address: string, chainId: number) {
   const linkedAt = nowIso();
-  if (usePg()) {
+  if (dbIsPostgres()) {
     await ensureSchema();
     const client = await pool();
     await client.query(
@@ -707,7 +707,7 @@ export async function linkWallet(userId: string, address: string, chainId: numbe
 }
 
 export async function unlinkWallet(userId: string) {
-  if (usePg()) {
+  if (dbIsPostgres()) {
     await ensureSchema();
     const client = await pool();
     await client.query("DELETE FROM wallets WHERE user_id = $1", [userId]);
@@ -719,7 +719,7 @@ export async function unlinkWallet(userId: string) {
 }
 
 export async function listRaids(includeInactive = false): Promise<Raid[]> {
-  if (usePg()) {
+  if (dbIsPostgres()) {
     await ensureSchema();
     const client = await pool();
     const res = await client.query(`SELECT * FROM raids ${includeInactive ? "" : "WHERE active = TRUE"} ORDER BY created_at DESC`);
@@ -729,7 +729,7 @@ export async function listRaids(includeInactive = false): Promise<Raid[]> {
 }
 
 export async function getRaid(id: string): Promise<Raid | null> {
-  if (usePg()) {
+  if (dbIsPostgres()) {
     await ensureSchema();
     const client = await pool();
     const res = await client.query("SELECT * FROM raids WHERE id = $1", [id]);
@@ -750,7 +750,7 @@ export async function createRaid(input: Omit<Raid, "id" | "createdAt" | "active"
     active: input.active ?? true,
     createdAt: nowIso(),
   };
-  if (usePg()) {
+  if (dbIsPostgres()) {
     await ensureSchema();
     const client = await pool();
     await client.query(
@@ -767,7 +767,7 @@ export async function createRaid(input: Omit<Raid, "id" | "createdAt" | "active"
 }
 
 export async function setRaidActive(id: string, active: boolean) {
-  if (usePg()) {
+  if (dbIsPostgres()) {
     await ensureSchema();
     const client = await pool();
     await client.query("UPDATE raids SET active = $2 WHERE id = $1", [id, active]);
@@ -780,7 +780,7 @@ export async function setRaidActive(id: string, active: boolean) {
 }
 
 export async function completionsFor(userId: string): Promise<Completion[]> {
-  if (usePg()) {
+  if (dbIsPostgres()) {
     await ensureSchema();
     const client = await pool();
     const res = await client.query("SELECT * FROM completions WHERE user_id = $1", [userId]);
@@ -796,7 +796,7 @@ export async function completionsFor(userId: string): Promise<Completion[]> {
 }
 
 export async function completeRaid(userId: string, raidId: string, points: number, source: "x" | "mock") {
-  if (usePg()) {
+  if (dbIsPostgres()) {
     await ensureSchema();
     const client = await (await pool()).connect();
     try {
@@ -831,7 +831,7 @@ export async function completeRaid(userId: string, raidId: string, points: numbe
 }
 
 export async function leaderboard(): Promise<{ name: string; handle: string | null; image: string | null; points: number }[]> {
-  if (usePg()) {
+  if (dbIsPostgres()) {
     await ensureSchema();
     const client = await pool();
     const res = await client.query(
@@ -864,7 +864,7 @@ export async function leaderboard(): Promise<{ name: string; handle: string | nu
 }
 
 export async function cacheGet(key: string): Promise<string | null> {
-  if (usePg()) {
+  if (dbIsPostgres()) {
     await ensureSchema();
     const client = await pool();
     const res = await client.query("SELECT payload FROM api_cache WHERE cache_key = $1 AND expires_at > NOW()", [key]);
@@ -878,7 +878,7 @@ export async function cacheGet(key: string): Promise<string | null> {
 
 export async function cacheSet(key: string, payload: string, ttlMs: number) {
   const expiresAt = new Date(Date.now() + ttlMs).toISOString();
-  if (usePg()) {
+  if (dbIsPostgres()) {
     await ensureSchema();
     const client = await pool();
     await client.query(
