@@ -37,7 +37,7 @@ export function Hero({
   }, [scene]);
 
   return (
-    <section id="top" ref={stage} className="relative flex h-[100svh] flex-col overflow-hidden">
+    <section id="top" ref={stage} className="relative h-[100svh] overflow-hidden">
       <div className="absolute inset-0 overflow-hidden">
         {scene ? (
           <div data-depth="12" className="absolute -inset-[4%]">
@@ -62,11 +62,11 @@ export function Hero({
           <p className="hidden sm:block">1,000 portraits</p>
         </div>
         <div className="mt-3 flex flex-wrap items-end justify-between gap-6">
-          <div>
-            <h1 className="font-display text-[clamp(3.4rem,8vw,7.2rem)] leading-[0.8] font-extrabold tracking-[-0.065em]">
+          <div className="max-w-xl bg-yellow/80 p-4 md:p-5">
+            <h1 className="font-display text-[clamp(2.7rem,11vw,7.2rem)] leading-[0.8] font-extrabold tracking-[-0.065em]">
               FLOIKA
             </h1>
-            <p className="mt-4 max-w-md text-base leading-snug md:text-lg">
+            <p className="mt-3 max-w-md text-sm leading-snug md:mt-4 md:text-lg">
               A yellow room with a shift already in it. Two legendaries, six rares,
               ten commons — caught working, waiting, and moving.
             </p>
@@ -81,12 +81,12 @@ export function Hero({
             <ProofStamp />
           </div>
         </div>
-        <div className="mt-2 flex min-h-0 flex-1 items-end justify-center gap-[2vw] pb-6">
+        <div className="absolute inset-x-0 bottom-0 flex h-[46%] items-end justify-center gap-[2vw] px-2 pb-3 md:h-[52%]">
           {figures.map((member, index) => (
             <div
               key={member.id}
               data-depth={index === 1 ? 18 : 34}
-              className={`relative h-full ${index === 1 ? "z-10 max-h-[40vh] w-[34%] max-w-[340px] md:max-h-[48vh]" : "max-h-[32vh] w-[26%] max-w-[240px] md:max-h-[38vh]"}`}
+              className={`relative h-full ${index === 1 ? "z-10 w-[36%] max-w-[340px]" : "w-[28%] max-w-[240px]"}`}
             >
               <Figure member={member} priority={index === 1} className="h-full w-full" />
             </div>

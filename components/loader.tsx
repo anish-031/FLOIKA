@@ -80,7 +80,7 @@ export function Loader() {
           <span>Proof</span>
         </div>
         <div>
-          <p className="font-display text-[18vw] leading-[0.8] font-extrabold tracking-[-0.06em] md:text-[12vw]">
+          <p className="max-w-full font-display text-[clamp(2.6rem,14vw,10rem)] leading-[0.8] font-extrabold tracking-[-0.06em]">
             FLOIKA
           </p>
           <div className="mt-6 h-px w-full bg-ink/20">
