@@ -14,10 +14,10 @@ const PROVIDERS: { id: Social; label: string }[] = [
   { id: "google", label: "Google" },
 ];
 
-export function ProfileClient() {
+export function ProfileClient({ noticeFromServer = "" }: { noticeFromServer?: string }) {
   const [me, setMe] = useState<Me | null>(null);
   const [modes, setModes] = useState<AuthModes | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(noticeFromServer || null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const { address, isConnected, chainId } = useAccount();
@@ -57,6 +57,18 @@ export function ProfileClient() {
       cancelled = true;
     };
   }, []);
+
+  async function connect(provider: Social, intent: "link" | "replace") {
+    setBusy(provider);
+    setError(null);
+    try {
+      await startProvider(provider, intent);
+    } catch {
+      // Redirects back here after the provider round-trip.
+    }
+    await load();
+    setBusy(null);
+  }
 
   async function unlink(provider: Social) {
     setBusy(provider);
@@ -149,35 +161,25 @@ export function ProfileClient() {
                   <p className="font-display text-xl font-semibold">{provider.label}</p>
                   <p className="text-sm text-ink-soft">{linked ? linked.handle || linked.name || "Linked" : mode === "off" ? "Not configured" : "Not linked"}</p>
                 </div>
-                {linked ? (
-                  <button
-                    type="button"
-                    className="font-mono text-[0.68rem] tracking-[0.16em] uppercase disabled:opacity-40"
-                    disabled={me.identities.length < 2 || busy === provider.id}
-                    onClick={() => unlink(provider.id)}
-                  >
-                    {me.identities.length < 2 ? "Last login" : busy === provider.id ? "Removing" : "Unlink"}
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    className="border border-ink/25 px-3 py-2 font-mono text-[0.68rem] tracking-[0.16em] uppercase disabled:opacity-40"
-                    disabled={mode === "off" || busy !== null}
-                    onClick={async () => {
-                      setBusy(provider.id);
-                      setError(null);
-                      try {
-                        await startProvider(provider.id, "link");
-                      } catch {
-                        // The action redirects back to this page. Refresh even if that redirect rejects.
-                      }
-                      await load();
-                      setBusy(null);
-                    }}
-                  >
-                    {busy === provider.id ? "Linking" : mode === "demo" ? "Link demo" : "Link"}
-                  </button>
-                )}
+                <div className="flex flex-wrap gap-2">
+                  {linked ? (
+                    <>
+                      <button type="button" className="border border-ink/25 px-3 py-2 font-mono text-[0.68rem] tracking-[0.14em] uppercase" disabled={busy !== null} onClick={() => connect(provider.id, "link")}>
+                        Reconnect
+                      </button>
+                      <button type="button" className="border border-ink/25 px-3 py-2 font-mono text-[0.68rem] tracking-[0.14em] uppercase" disabled={busy !== null} onClick={() => connect(provider.id, "replace")}>
+                        Change
+                      </button>
+                      <button type="button" className="font-mono text-[0.68rem] tracking-[0.14em] uppercase disabled:opacity-40" disabled={me.identities.length < 2 || busy === provider.id} onClick={() => unlink(provider.id)}>
+                        {me.identities.length < 2 ? "Last login" : "Disconnect"}
+                      </button>
+                    </>
+                  ) : (
+                    <button type="button" className="border border-ink/25 px-3 py-2 font-mono text-[0.68rem] tracking-[0.14em] uppercase disabled:opacity-40" disabled={mode === "off" || busy !== null} onClick={() => connect(provider.id, "link")}>
+                      {mode === "demo" ? "Connect demo" : "Connect"}
+                    </button>
+                  )}
+                </div>
               </li>
             );
           })}
@@ -207,21 +209,60 @@ export function ProfileClient() {
             <a className="mt-2 inline-block text-sm text-teal underline" href={`https://robinhoodchain.blockscout.com/address/${me.wallet.address}`} target="_blank" rel="noreferrer">
               View on Blockscout
             </a>
-            <button type="button" className="mt-3 block font-mono text-[0.68rem] tracking-[0.16em] uppercase" onClick={unlinkWallet} disabled={busy === "wallet-off"}>
-              Unlink wallet
-            </button>
+            <div className="mt-3 flex flex-wrap gap-3">
+              <button type="button" className="font-mono text-[0.68rem] tracking-[0.16em] uppercase" onClick={linkWallet} disabled={busy === "wallet" || !isConnected}>
+                Reconnect
+              </button>
+              <button type="button" className="font-mono text-[0.68rem] tracking-[0.16em] uppercase" onClick={unlinkWallet} disabled={busy === "wallet-off"}>
+                Change / Disconnect
+              </button>
+            </div>
           </div>
         ) : (
           <p className="mt-5 text-sm text-ink-soft">No wallet linked yet.</p>
         )}
+        <p className="mt-3 text-sm text-ink-soft">Disconnect, then sign a new address if you want to change wallets. Reconnect signs the same address again. Neither one sends a transaction.</p>
         {notice ? <p className="mt-4 text-sm text-teal">{notice}</p> : null}
         {error ? <p className="mt-4 text-sm text-ink">{error}</p> : null}
+        <ReferralPanel />
         {me.admin ? (
-          <a href="/admin/raids" className="mt-6 inline-block font-mono text-[0.72rem] tracking-[0.16em] uppercase">
-            Admin raids
-          </a>
+          <p className="mt-6 flex gap-4 font-mono text-[0.72rem] tracking-[0.16em] uppercase">
+            <a href="/admin/wl">Whitelist admin</a>
+            <a href="/admin/raids">Raids</a>
+          </p>
         ) : null}
       </section>
+    </div>
+  );
+}
+
+export function ReferralPanel() {
+  const [data, setData] = useState<{ code: string; count: number; list: { name: string; countedAt: string }[] } | null>(null);
+  useEffect(() => {
+    fetch("/api/wl")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((body) => {
+        if (body?.referral) setData(body.referral);
+      })
+      .catch(() => undefined);
+  }, []);
+  if (!data) return null;
+  const origin = typeof window === "undefined" ? "" : window.location.origin;
+  const link = `${origin}/wl?ref=${data.code}`;
+  return (
+    <div className="mt-8 border border-ink/15 p-4">
+      <p className="font-mono text-[0.72rem] tracking-[0.16em] uppercase text-teal">Referrals</p>
+      <p className="mt-2 font-display text-3xl font-bold">{data.count}</p>
+      <p className="text-sm text-ink-soft">Counted only after the invited person submits a whitelist application. Self-referral does not count, and each account counts once.</p>
+      <p className="mt-3 break-all font-mono text-xs">{link}</p>
+      <ul className="mt-3 text-sm">
+        {data.list.length === 0 ? <li className="text-ink-soft">No completed referrals yet.</li> : null}
+        {data.list.map((row) => (
+          <li key={row.countedAt + row.name} className="border-t border-ink/10 py-2">
+            {row.name}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

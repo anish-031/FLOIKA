@@ -7,6 +7,8 @@ import {
   findIdentity,
   getUser,
   linkIdentity,
+  listIdentities,
+  replaceIdentity,
   touchIdentity,
   type IdentityInput,
 } from "@/lib/store";
@@ -35,21 +37,30 @@ export async function resolveSignIn(args: { user: UserLike; account: Account; pr
   const pending = salt ? await consumePendingLink(salt) : null;
   const jar = await cookies();
   const cookieLink = openSeal(jar.get("floika_link")?.value);
+  const replace = jar.get("floika_replace")?.value === "1";
   jar.set("floika_link", "", { path: "/", maxAge: 0 });
+  jar.set("floika_replace", "", { path: "/", maxAge: 0 });
   const linkUid = pending || cookieLink;
 
   const existing = await findIdentity(input.provider, input.providerAccountId);
   if (linkUid) {
     const owner = await getUser(linkUid);
-    if (!owner) return { ok: false as const, error: "The account you were linking from no longer exists. Sign in again." };
+    if (!owner) return { ok: false as const, error: "The account you were linking from no longer exists. Sign in again.", where: "profile" as const };
     if (existing && existing.userId !== linkUid) {
-      return { ok: false as const, error: "That login already belongs to a different FLOIKA account." };
+      return { ok: false as const, error: "That login already belongs to a different FLOIKA account.", where: "profile" as const };
     }
     try {
-      if (!existing) await linkIdentity(linkUid, input);
-      else await touchIdentity(existing.id, input);
+      if (existing) await touchIdentity(existing.id, input);
+      else {
+        const mine = await listIdentities(linkUid);
+        const prior = mine.find((item) => item.provider === input.provider);
+        if (prior && replace) await replaceIdentity(linkUid, input);
+        else if (prior) {
+          return { ok: false as const, error: "That provider is already on this account. Use Change to swap it.", where: "profile" as const };
+        } else await linkIdentity(linkUid, input);
+      }
     } catch (error) {
-      return { ok: false as const, error: error instanceof Error ? error.message : "That login could not be linked." };
+      return { ok: false as const, error: error instanceof Error ? error.message : "That login could not be linked.", where: "profile" as const };
     }
     const fresh = await getUser(linkUid);
     return done(fresh?.id ?? linkUid, fresh?.name ?? input.name, fresh?.email ?? input.email, fresh?.image ?? input.image, args.user);

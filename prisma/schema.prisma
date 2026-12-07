@@ -1,0 +1,184 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id
+  name         String?
+  email        String?
+  image        String?
+  points       Int      @default(0)
+  referralCode String?  @unique @map("referral_code")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  identities   Identity[]
+  wallet       Wallet?
+  nonces       Nonce[]
+  completions  Completion[]
+  application  WlApplication?
+  quests       QuestCompletion[]
+  card         MemberCard?
+  referralsMade Referral[] @relation("Referrer")
+  referredBy    Referral?  @relation("Referred")
+
+  @@map("users")
+}
+
+model Identity {
+  id                String   @id
+  userId            String   @map("user_id")
+  provider          String
+  providerAccountId String   @map("provider_account_id")
+  handle            String?
+  name              String?
+  email             String?
+  image             String?
+  accessToken       String?  @map("access_token")
+  refreshToken      String?  @map("refresh_token")
+  expiresAt         BigInt?  @map("expires_at")
+  createdAt         DateTime @default(now()) @map("created_at")
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@unique([userId, provider])
+  @@map("identities")
+}
+
+model Wallet {
+  address  String   @id
+  userId   String   @unique @map("user_id")
+  chainId  Int      @map("chain_id")
+  linkedAt DateTime @default(now()) @map("linked_at")
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("wallets")
+}
+
+model Nonce {
+  id        String   @id
+  userId    String   @map("user_id")
+  address   String
+  nonce     String
+  message   String
+  expiresAt DateTime @map("expires_at")
+  used      Boolean  @default(false)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("nonces")
+}
+
+model Raid {
+  id           String   @id
+  title        String
+  tweetId      String   @default("") @map("tweet_id")
+  action       String
+  points       Int
+  targetUserId String?  @map("target_user_id")
+  targetHandle String?  @map("target_handle")
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now()) @map("created_at")
+  completions  Completion[]
+
+  @@map("raids")
+}
+
+model Completion {
+  userId     String   @map("user_id")
+  raidId     String   @map("raid_id")
+  points     Int
+  source     String
+  verifiedAt DateTime @default(now()) @map("verified_at")
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  raid       Raid     @relation(fields: [raidId], references: [id], onDelete: Cascade)
+
+  @@id([userId, raidId])
+  @@map("completions")
+}
+
+model PendingLink {
+  salt      String   @id
+  userId    String   @map("user_id")
+  expiresAt DateTime @map("expires_at")
+
+  @@map("pending_links")
+}
+
+model ApiCache {
+  key       String   @id @map("cache_key")
+  payload   String
+  expiresAt DateTime @map("expires_at")
+
+  @@map("api_cache")
+}
+
+model WlSettings {
+  id           String @id @default("default")
+  targetHandle String @map("target_handle")
+  tweetId      String @default("") @map("tweet_id")
+  tweetUrl     String @default("") @map("tweet_url")
+
+  @@map("wl_settings")
+}
+
+model WlApplication {
+  userId        String    @id @map("user_id")
+  status        String    @default("draft")
+  supportText   String    @default("") @map("support_text")
+  whyText       String    @default("") @map("why_text")
+  boostUrl      String    @default("") @map("boost_url")
+  notifications Boolean   @default(false)
+  submittedAt   DateTime? @map("submitted_at")
+  reviewedAt    DateTime? @map("reviewed_at")
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("wl_applications")
+}
+
+model QuestCompletion {
+  id          String   @id
+  userId      String   @map("user_id")
+  quest       String
+  state       String
+  source      String?
+  evidenceUrl String   @default("") @map("evidence_url")
+  updatedAt   DateTime @default(now()) @map("updated_at")
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, quest])
+  @@map("quest_completions")
+}
+
+model Referral {
+  referredId String   @id @map("referred_id")
+  referrerId String   @map("referrer_id")
+  code       String
+  countedAt  DateTime @default(now()) @map("counted_at")
+  referred   User     @relation("Referred", fields: [referredId], references: [id], onDelete: Cascade)
+  referrer   User     @relation("Referrer", fields: [referrerId], references: [id], onDelete: Cascade)
+
+  @@map("referrals")
+}
+
+model MemberCard {
+  userId       String   @id @map("user_id")
+  code         String
+  characterId  String   @map("character_id")
+  tier         String
+  total        Int
+  chainScore   Int      @map("chain_score")
+  socialScore  Int      @map("social_score")
+  chainNote    String   @map("chain_note")
+  socialNote   String   @map("social_note")
+  socialSource String   @map("social_source")
+  rawSorsa     Float?   @map("raw_sorsa")
+  status       String   @default("draft")
+  computedAt   DateTime @map("computed_at")
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("member_cards")
+}

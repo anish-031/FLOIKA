@@ -3,6 +3,19 @@ import path from "path";
 import { randomBytes } from "crypto";
 import type { Pool } from "pg";
 import type { RaidAction, Social } from "@/lib/account-types";
+import { prismaGetDoc, prismaListDocs, prismaSetDoc } from "@/lib/prisma-docs";
+import {
+  prismaCreateUser,
+  prismaFindIdentity,
+  prismaFindWallet,
+  prismaGetUser,
+  prismaGetWallet,
+  prismaGetXIdentity,
+  prismaLinkIdentity,
+  prismaLinkWallet,
+  prismaListIdentities,
+  prismaUnlinkWallet,
+} from "@/lib/prisma-accounts";
 
 export type User = {
   id: string;
@@ -67,6 +80,7 @@ export type Completion = {
 
 type PendingLink = { salt: string; userId: string; expiresAt: string };
 type CacheRow = { key: string; payload: string; expiresAt: string };
+type DocRow = { key: string; payload: string };
 
 type DB = {
   users: User[];
@@ -77,6 +91,7 @@ type DB = {
   completions: Completion[];
   pendingLinks: PendingLink[];
   cache: CacheRow[];
+  docs: DocRow[];
 };
 
 export type IdentityInput = {
@@ -139,6 +154,7 @@ function emptyDb(): DB {
     completions: [],
     pendingLinks: [],
     cache: [],
+    docs: [],
   };
 }
 
@@ -156,88 +172,11 @@ async function pool() {
   return poolPromise;
 }
 
-const SCHEMA = `
-CREATE TABLE IF NOT EXISTS users (
-  id TEXT PRIMARY KEY,
-  name TEXT,
-  email TEXT,
-  image TEXT,
-  points INTEGER NOT NULL DEFAULT 0,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-CREATE TABLE IF NOT EXISTS identities (
-  id TEXT PRIMARY KEY,
-  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  provider TEXT NOT NULL,
-  provider_account_id TEXT NOT NULL,
-  handle TEXT,
-  name TEXT,
-  email TEXT,
-  image TEXT,
-  access_token TEXT,
-  refresh_token TEXT,
-  expires_at BIGINT,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  UNIQUE (provider, provider_account_id),
-  UNIQUE (user_id, provider)
-);
-CREATE TABLE IF NOT EXISTS wallets (
-  address TEXT PRIMARY KEY,
-  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  chain_id INTEGER NOT NULL,
-  linked_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  UNIQUE (user_id)
-);
-CREATE TABLE IF NOT EXISTS nonces (
-  id TEXT PRIMARY KEY,
-  user_id TEXT NOT NULL,
-  address TEXT NOT NULL,
-  nonce TEXT NOT NULL,
-  message TEXT NOT NULL,
-  expires_at TIMESTAMPTZ NOT NULL,
-  used BOOLEAN NOT NULL DEFAULT FALSE
-);
-CREATE TABLE IF NOT EXISTS raids (
-  id TEXT PRIMARY KEY,
-  title TEXT NOT NULL,
-  tweet_id TEXT NOT NULL DEFAULT '',
-  action TEXT NOT NULL,
-  points INTEGER NOT NULL,
-  target_user_id TEXT,
-  target_handle TEXT,
-  active BOOLEAN NOT NULL DEFAULT TRUE,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-CREATE TABLE IF NOT EXISTS completions (
-  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  raid_id TEXT NOT NULL REFERENCES raids(id) ON DELETE CASCADE,
-  points INTEGER NOT NULL,
-  source TEXT NOT NULL,
-  verified_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  PRIMARY KEY (user_id, raid_id)
-);
-CREATE TABLE IF NOT EXISTS pending_links (
-  salt TEXT PRIMARY KEY,
-  user_id TEXT NOT NULL,
-  expires_at TIMESTAMPTZ NOT NULL
-);
-CREATE TABLE IF NOT EXISTS api_cache (
-  cache_key TEXT PRIMARY KEY,
-  payload TEXT NOT NULL,
-  expires_at TIMESTAMPTZ NOT NULL
-);
-`;
 
 async function ensureSchema() {
-  if (!schemaReady) {
-    schemaReady = (async () => {
-      const client = await pool();
-      await client.query(SCHEMA);
-    })().catch((error) => {
-      schemaReady = null;
-      throw error;
-    });
-  }
+  // Postgres schema is owned by Prisma migrations (`npx prisma migrate deploy`).
+  // This no-op keeps older call sites from creating a second, conflicting schema.
+  if (!schemaReady) schemaReady = Promise.resolve();
   await schemaReady;
 }
 
@@ -314,6 +253,7 @@ function readFile(): DB {
   parsed.completions ??= [];
   parsed.pendingLinks ??= [];
   parsed.cache ??= [];
+  parsed.docs ??= [];
   return parsed;
 }
 
@@ -329,42 +269,22 @@ function publicIdentity(identity: Identity): Identity {
 }
 
 export async function getUser(id: string): Promise<User | null> {
-  if (dbIsPostgres()) {
-    await ensureSchema();
-    const client = await pool();
-    const res = await client.query("SELECT * FROM users WHERE id = $1", [id]);
-    return res.rows[0] ? mapUser(res.rows[0]) : null;
-  }
+  if (dbIsPostgres()) return prismaGetUser(id);
   return withFile((db) => db.users.find((user) => user.id === id) ?? null);
 }
 
 export async function listIdentities(userId: string): Promise<Identity[]> {
-  if (dbIsPostgres()) {
-    await ensureSchema();
-    const client = await pool();
-    const res = await client.query("SELECT * FROM identities WHERE user_id = $1 ORDER BY created_at", [userId]);
-    return res.rows.map((row) => publicIdentity(mapIdentity(row)));
-  }
+  if (dbIsPostgres()) return prismaListIdentities(userId);
   return withFile((db) => db.identities.filter((identity) => identity.userId === userId).map(publicIdentity));
 }
 
 export async function getXIdentity(userId: string): Promise<Identity | null> {
-  if (dbIsPostgres()) {
-    await ensureSchema();
-    const client = await pool();
-    const res = await client.query("SELECT * FROM identities WHERE user_id = $1 AND provider = 'x'", [userId]);
-    return res.rows[0] ? mapIdentity(res.rows[0]) : null;
-  }
+  if (dbIsPostgres()) return prismaGetXIdentity(userId);
   return withFile((db) => db.identities.find((identity) => identity.userId === userId && identity.provider === "x") ?? null);
 }
 
 export async function findIdentity(provider: Social, providerAccountId: string): Promise<Identity | null> {
-  if (dbIsPostgres()) {
-    await ensureSchema();
-    const client = await pool();
-    const res = await client.query("SELECT * FROM identities WHERE provider = $1 AND provider_account_id = $2", [provider, providerAccountId]);
-    return res.rows[0] ? mapIdentity(res.rows[0]) : null;
-  }
+  if (dbIsPostgres()) return prismaFindIdentity(provider, providerAccountId);
   return withFile((db) => db.identities.find((identity) => identity.provider === provider && identity.providerAccountId === providerAccountId) ?? null);
 }
 
@@ -385,28 +305,7 @@ export async function createUserWithIdentity(input: IdentityInput): Promise<User
     createdAt: nowIso(),
   };
   const identity = identityFrom(user.id, input);
-  if (dbIsPostgres()) {
-    await ensureSchema();
-    const client = await (await pool()).connect();
-    try {
-      await client.query("BEGIN");
-      await client.query("INSERT INTO users (id, name, email, image, points, created_at) VALUES ($1,$2,$3,$4,0,$5)", [
-        user.id,
-        user.name,
-        user.email,
-        user.image,
-        user.createdAt,
-      ]);
-      await insertIdentity(client, identity);
-      await client.query("COMMIT");
-    } catch (error) {
-      await client.query("ROLLBACK");
-      throw error;
-    } finally {
-      client.release();
-    }
-    return user;
-  }
+  if (dbIsPostgres()) return prismaCreateUser(user, identity);
   return withFile((db) => {
     db.users.push(user);
     db.identities.push(identity);
@@ -431,46 +330,9 @@ function identityFrom(userId: string, input: IdentityInput): Identity {
   };
 }
 
-async function insertIdentity(client: { query: Pool["query"] }, identity: Identity) {
-  await client.query(
-    `INSERT INTO identities
-      (id, user_id, provider, provider_account_id, handle, name, email, image, access_token, refresh_token, expires_at, created_at)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
-    [
-      identity.id,
-      identity.userId,
-      identity.provider,
-      identity.providerAccountId,
-      identity.handle,
-      identity.name,
-      identity.email,
-      identity.image,
-      identity.accessToken,
-      identity.refreshToken,
-      identity.expiresAt,
-      identity.createdAt,
-    ],
-  );
-}
-
 export async function linkIdentity(userId: string, input: IdentityInput): Promise<void> {
   if (dbIsPostgres()) {
-    await ensureSchema();
-    const client = await pool();
-    const existingProvider = await client.query("SELECT id FROM identities WHERE user_id = $1 AND provider = $2", [userId, input.provider]);
-    if (existingProvider.rows[0]) {
-      throw new Error(`A ${input.provider} login is already linked. Unlink it first.`);
-    }
-    const identity = identityFrom(userId, input);
-    await insertIdentity(client, identity);
-    await client.query(
-      `UPDATE users SET
-        name = COALESCE(name, $2),
-        email = COALESCE(email, $3),
-        image = COALESCE(image, $4)
-       WHERE id = $1`,
-      [userId, input.name, input.email, input.image],
-    );
+    await prismaLinkIdentity(userId, identityFrom(userId, input), input);
     return;
   }
   return withFile((db) => {
@@ -664,40 +526,20 @@ export async function takeNonce(userId: string, nonce: string): Promise<Nonce | 
 }
 
 export async function getWallet(userId: string): Promise<WalletLink | null> {
-  if (dbIsPostgres()) {
-    await ensureSchema();
-    const client = await pool();
-    const res = await client.query("SELECT * FROM wallets WHERE user_id = $1", [userId]);
-    const row = res.rows[0];
-    if (!row) return null;
-    return { address: String(row.address), userId: String(row.user_id), chainId: Number(row.chain_id), linkedAt: new Date(String(row.linked_at)).toISOString() };
-  }
+  if (dbIsPostgres()) return prismaGetWallet(userId);
   return withFile((db) => db.wallets.find((wallet) => wallet.userId === userId) ?? null);
 }
 
 export async function findWallet(address: string): Promise<WalletLink | null> {
   const key = address.toLowerCase();
-  if (dbIsPostgres()) {
-    await ensureSchema();
-    const client = await pool();
-    const res = await client.query("SELECT * FROM wallets WHERE lower(address) = $1", [key]);
-    const row = res.rows[0];
-    if (!row) return null;
-    return { address: String(row.address), userId: String(row.user_id), chainId: Number(row.chain_id), linkedAt: new Date(String(row.linked_at)).toISOString() };
-  }
+  if (dbIsPostgres()) return prismaFindWallet(address);
   return withFile((db) => db.wallets.find((wallet) => wallet.address.toLowerCase() === key) ?? null);
 }
 
 export async function linkWallet(userId: string, address: string, chainId: number) {
   const linkedAt = nowIso();
   if (dbIsPostgres()) {
-    await ensureSchema();
-    const client = await pool();
-    await client.query(
-      `INSERT INTO wallets (address, user_id, chain_id, linked_at) VALUES ($1,$2,$3,$4)
-       ON CONFLICT (user_id) DO UPDATE SET address = $1, chain_id = $3, linked_at = $4`,
-      [address, userId, chainId, linkedAt],
-    );
+    await prismaLinkWallet(userId, address, chainId);
     return;
   }
   return withFile((db) => {
@@ -708,9 +550,7 @@ export async function linkWallet(userId: string, address: string, chainId: numbe
 
 export async function unlinkWallet(userId: string) {
   if (dbIsPostgres()) {
-    await ensureSchema();
-    const client = await pool();
-    await client.query("DELETE FROM wallets WHERE user_id = $1", [userId]);
+    await prismaUnlinkWallet(userId);
     return;
   }
   return withFile((db) => {
@@ -860,6 +700,61 @@ export async function leaderboard(): Promise<{ name: string; handle: string | nu
         image: user.image,
         points: user.points,
       })),
+  );
+}
+
+export async function replaceIdentity(userId: string, input: IdentityInput) {
+  if (dbIsPostgres()) {
+    await ensureSchema();
+    const client = await pool();
+    const res = await client.query(
+      `UPDATE identities
+       SET provider_account_id = $3, handle = $4, name = $5, email = $6, image = $7, access_token = $8, refresh_token = $9, expires_at = $10
+       WHERE user_id = $1 AND provider = $2`,
+      [userId, input.provider, input.providerAccountId, input.handle, input.name, input.email, input.image, input.accessToken, input.refreshToken, input.expiresAt],
+    );
+    if (!res.rowCount) throw new Error("That login is not on this account.");
+    return;
+  }
+  return withFile((db) => {
+    const identity = db.identities.find((item) => item.userId === userId && item.provider === input.provider);
+    if (!identity) throw new Error("That login is not on this account.");
+    identity.providerAccountId = input.providerAccountId;
+    identity.handle = input.handle;
+    identity.name = input.name;
+    identity.email = input.email;
+    identity.image = input.image;
+    identity.accessToken = input.accessToken;
+    identity.refreshToken = input.refreshToken;
+    identity.expiresAt = input.expiresAt;
+  });
+}
+
+export async function getDoc<T>(key: string): Promise<T | null> {
+  if (dbIsPostgres()) return prismaGetDoc<T>(key);
+  return withFile((db) => {
+    const row = db.docs.find((item) => item.key === key);
+    return row ? (JSON.parse(row.payload) as T) : null;
+  });
+}
+
+export async function setDoc(key: string, value: unknown) {
+  const payload = JSON.stringify(value);
+  if (dbIsPostgres()) {
+    await prismaSetDoc(key, value);
+    return;
+  }
+  return withFile((db) => {
+    const row = db.docs.find((item) => item.key === key);
+    if (row) row.payload = payload;
+    else db.docs.push({ key, payload });
+  });
+}
+
+export async function listDocs<T>(prefix: string): Promise<{ key: string; value: T }[]> {
+  if (dbIsPostgres()) return prismaListDocs<T>(prefix);
+  return withFile((db) =>
+    db.docs.filter((item) => item.key.startsWith(prefix)).map((item) => ({ key: item.key, value: JSON.parse(item.payload) as T })),
   );
 }
 

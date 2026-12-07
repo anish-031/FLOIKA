@@ -9,13 +9,40 @@ The theme is a yellow proofing room: signal yellow, ink, and a magma accent. Por
 ## Run locally
 
 ```bash
+cp .env.example .env.local
+# set AUTH_SECRET (`openssl rand -base64 32`)
 npm install
-npm run dev:preview
+npm run dev
 ```
 
-Open [http://127.0.0.1:43123](http://127.0.0.1:43123).
+Open [http://127.0.0.1:3000](http://127.0.0.1:3000). `npm run dev:preview` binds `0.0.0.0:43123`. Without OAuth keys, demo sign-in is on and accounts are stored in `data/floika-db.json`. That file is gitignored.
 
-`npm run dev` starts the Next.js dev server on port 3000. `npm run build` makes a production build.
+## Postgres
+
+Production uses Prisma against Postgres, including Supabase. The schema covers users, linked accounts, wallets, nonces, raids, whitelist applications, quest completions, referrals, and member cards. Migrations live in `prisma/migrations`.
+
+```bash
+# Supabase: use the direct connection string (port 5432) for migrate.
+# The pooled string (port 6543) is fine for the running app if you add
+# `?pgbouncer=true&connection_limit=1`.
+export DATABASE_URL="postgresql://..."
+npm run db:migrate
+npm run db:seed
+```
+
+`db:seed` writes the whitelist target from `WL_X_HANDLE`, `WL_TWEET_ID`, and `WL_TWEET_URL`, and two sample raids when the raid table is empty. It does not create users.
+
+Every secret the app reads is listed in `.env.example` and [SETUP.md](SETUP.md): `AUTH_SECRET`, Google, Discord, and X OAuth keys, `X_BEARER_TOKEN`, `X_API_MODE`, `SORSA_API_KEY`, `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID`, `DATABASE_URL`, `ROBINHOOD_RPC_URL`, whitelist targets, and `ADMIN_EMAILS` / `ADMIN_X_IDS`. Do not commit `.env.local`.
+
+## Vercel
+
+1. Import the GitHub repo and set the framework to Next.js.
+2. Add the env vars from `.env.example` for Production. `DATABASE_URL` must be the Postgres URL. Set `AUTH_DEMO=0`.
+3. Build command stays `npm run build`. `postinstall` runs `prisma generate`.
+4. Apply migrations before the first request: `npx prisma migrate deploy` from a machine that can reach the database, or a Vercel prebuild `prisma migrate deploy && next build` if you prefer that.
+5. Callback URLs are `{ORIGIN}/api/auth/callback/google`, `/discord`, and `/twitter`.
+
+Whitelist checks that reach X are marked verified. Self-attest and the notifications checkbox stay pending review. Without `SORSA_API_KEY`, the member card says whether it used public X metrics or the stand-in scorer.
 
 ## Art slots
 

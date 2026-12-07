@@ -31,7 +31,7 @@ On Vercel, Auth.js trusts the host (`trustHost: true`). Set `AUTH_SECRET` in the
    - `X_BEARER_TOKEN` is the app-only bearer token.
    - `X_API_KEY` and `X_API_SECRET` are the OAuth 1.0a consumer key and secret. The portal issues them. This app does not read them. Sign-in and raid checks use OAuth 2.0 and the bearer token.
 5. **WalletConnect / Reown project id** — [cloud.reown.com](https://cloud.reown.com). `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID`. This is the only wallet value that is public, and it is not a secret key. Without it, RainbowKit's QR path stays off and the button connects an injected wallet (MetaMask, Rabby, or Robinhood Wallet if the browser exposes it).
-6. **DATABASE_URL** — Postgres connection string. Tables are created on first request. Leave it empty locally to use the JSON file.
+6. **DATABASE_URL** — Postgres connection string (Supabase direct URL, port 5432, for migrations). Leave it empty locally to use the JSON file. Apply the schema with `npm run db:migrate`, then `npm run db:seed`. The pooled Supabase URL can run the app if it includes `?pgbouncer=true&connection_limit=1`.
 7. **ADMIN_EMAILS** and **ADMIN_X_IDS** — comma-separated. Admin if the signed-in account's email (Google or Discord) is listed, or the linked X account's numeric user id is listed. Handles are not accepted, because handles change.
 
 Set `AUTH_DEMO=0` in production so the demo buttons disappear even if a provider key is missing.
@@ -82,6 +82,21 @@ The user token is the OAuth 2.0 access token from when they linked X, refreshed 
 `/admin/raids` creates a task: title, action, post id, points, and for follows a handle or numeric user id. Closing a task hides it from the board and keeps points already awarded.
 
 Sample tasks are created only in a new JSON database, so a local demo has something to click. Postgres starts empty.
+
+## Whitelist, member cards, referrals
+
+`/wl` is the application. X, Discord, and the Robinhood Chain signature are required. Quests are follow, like, repost, reply link, and a notifications checkbox.
+
+- **Verified on X** means the server called the X API with the linked account or the app bearer and the check succeeded. That needs `AUTH_X_ID` / `AUTH_X_SECRET` (so the user token can be refreshed) and, for app-only reads, `X_BEARER_TOKEN`. The same tier notes as raids apply. Set `X_API_MODE=live` to refuse a check that cannot reach X.
+- **Pending review / self-attested** means the person clicked “I did this” or pasted a reply link, and X was not able to confirm it. Demo mode always lands here. Notifications are always self-confirmed. The card and the admin list show that label.
+- Reply links must match `https://x.com/<handle>/status/<id>` or the twitter.com form, and the handle must be the connected X account.
+- Admin targets default to `WL_X_HANDLE`, `WL_TWEET_ID`, and `WL_TWEET_URL`, then whatever was saved at `/admin/wl`.
+
+Member cards live at `/card/<code>` and the PNG is `/card/<code>/opengraph-image`. The score is chain (RPC balance, transaction count, and a nonce-based age estimate, max 40) plus social (max 60). Social uses Sorsa `GET /v3/score` with header `ApiKey: $SORSA_API_KEY` when that key is set. Otherwise it uses X public metrics if `X_BEARER_TOKEN` is set, and says so. With neither, a stable stand-in is computed from the handle and labeled stand-in, not Sorsa. Tiers are 0–24 common, 25–49 uncommon, 50–74 rare, 75–100 legendary. Uncommon is drawn from three common-floor cutouts because the repo has no uncommon plates. Assignment is deterministic and unique inside the tier until that tier’s plates run out.
+
+Referrals use `?ref=code`. The count increases once, when the referred account submits the application. Self-referral is ignored.
+
+Env vars for this slice, in addition to the auth list above: `AUTH_SECRET`, `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, `AUTH_DISCORD_ID`, `AUTH_DISCORD_SECRET`, `AUTH_X_ID`, `AUTH_X_SECRET`, `X_BEARER_TOKEN`, `X_API_MODE`, `SORSA_API_KEY`, `SORSA_BASE_URL`, `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID`, `DATABASE_URL`, `ROBINHOOD_RPC_URL`, `WL_X_HANDLE`, `WL_TWEET_ID`, `WL_TWEET_URL`, `ADMIN_EMAILS`, `ADMIN_X_IDS`.
 
 ## Local run
 

@@ -4,6 +4,7 @@ export const navLinks = [
   { href: "/#lineup", label: "Lineup" },
   { href: "/#crew", label: "Crew" },
   { href: "/#cast", label: "Cast" },
+  { href: "/wl", label: "Whitelist" },
   { href: "/raids", label: "Raids" },
   { href: "/#roadmap", label: "Roadmap" },
   { href: "/#faq", label: "FAQ" },

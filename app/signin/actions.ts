@@ -10,18 +10,21 @@ import { seal } from "@/lib/seal";
 import { clearPendingLink, setPendingLink } from "@/lib/store";
 import type { Social } from "@/lib/account-types";
 
+type Intent = "login" | "link" | "replace";
+
 function isNextRedirect(error: unknown) {
   return typeof error === "object" && error !== null && "digest" in error && String((error as { digest?: unknown }).digest).includes("NEXT_REDIRECT");
 }
 
-export async function startProvider(provider: Social, intent: "login" | "link", next?: string) {
+export async function startProvider(provider: Social, intent: Intent, next?: string) {
   const mode = providerMode(provider);
   if (mode === "off") redirect("/signin?error=That%20sign-in%20is%20turned%20off.");
   const session = await auth();
   const jar = await cookies();
-  const destination = intent === "link" ? "/profile?linked=1" : safeNext(next);
+  const linking = intent === "link" || intent === "replace";
+  const destination = linking ? `${safeNext(next || "/profile").split("?")[0]}?linked=1` : safeNext(next ?? "/profile");
 
-  if (intent === "link") {
+  if (linking) {
     if (!session?.user?.id) redirect(`/signin?next=${encodeURIComponent("/profile")}`);
     jar.set("floika_link", seal(session.user.id), {
       httpOnly: true,
@@ -30,8 +33,14 @@ export async function startProvider(provider: Social, intent: "login" | "link", 
       path: "/",
       maxAge: 600,
     });
+    if (intent === "replace") {
+      jar.set("floika_replace", "1", { httpOnly: true, sameSite: "lax", path: "/", maxAge: 600 });
+    } else {
+      jar.set("floika_replace", "", { path: "/", maxAge: 0 });
+    }
   } else {
     jar.set("floika_link", "", { httpOnly: true, sameSite: "lax", path: "/", maxAge: 0 });
+    jar.set("floika_replace", "", { path: "/", maxAge: 0 });
   }
 
   try {
@@ -40,7 +49,7 @@ export async function startProvider(provider: Social, intent: "login" | "link", 
       return;
     }
     let salt = jar.get("floika_demo_salt")?.value;
-    if (!salt || !/^[a-f0-9]{32}$/.test(salt)) {
+    if (intent === "replace" || !salt || !/^[a-f0-9]{32}$/.test(salt)) {
       salt = randomBytes(16).toString("hex");
       jar.set("floika_demo_salt", salt, {
         httpOnly: true,
@@ -50,7 +59,7 @@ export async function startProvider(provider: Social, intent: "login" | "link", 
         maxAge: 60 * 60 * 24 * 400,
       });
     }
-    if (intent === "link" && session?.user?.id) await setPendingLink(salt, session.user.id);
+    if (linking && session?.user?.id) await setPendingLink(salt, session.user.id);
     else await clearPendingLink(salt);
     await signIn("demo", { social: provider, salt, redirectTo: destination });
   } catch (error) {

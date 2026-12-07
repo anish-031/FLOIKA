@@ -5,9 +5,9 @@ import type { AuthModes, Social } from "@/lib/account-types";
 import { startProvider } from "@/app/signin/actions";
 
 const ROWS: { id: Social; title: string; body: string }[] = [
-  { id: "x", title: "X", body: "The login raids use. Likes, replies, reposts, quotes, and follows are checked with this account." },
-  { id: "discord", title: "Discord", body: "Same FLOIKA account once you link it from the profile." },
-  { id: "google", title: "Google", body: "Email from Google can match an admin allow-list." },
+  { id: "x", title: "X", body: "A full sign-in. It lands on your profile, and it is the account the whitelist quests check." },
+  { id: "discord", title: "Discord", body: "A full sign-in. It lands on the same profile, or opens the account you already linked." },
+  { id: "google", title: "Google", body: "A full sign-in. It lands on your profile. The email can also match an admin allow-list." },
 ];
 
 export function SignInPanel({ modes, error, next }: { modes: AuthModes; error?: string; next?: string }) {

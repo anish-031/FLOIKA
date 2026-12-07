@@ -78,7 +78,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         },
         profile,
       });
-      if (!resolved.ok) return `/signin?error=${encodeURIComponent(resolved.error)}`;
+      if (!resolved.ok) {
+        const where = "where" in resolved ? resolved.where : undefined;
+        const page = where === "profile" ? "/profile" : "/signin";
+        return `${page}?error=${encodeURIComponent(resolved.error)}`;
+      }
       return true;
     },
     async jwt({ token, user }) {
