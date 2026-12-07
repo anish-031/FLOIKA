@@ -130,7 +130,7 @@ export function WlWizard() {
           </li>
         ))}
       </ol>
-      <div className="mt-6 border border-ink/15 bg-paper/80 p-5 md:p-8">
+      <div key={step} className="rise sheet mt-6 border border-ink/15 p-5 md:p-8">
         {step === 0 ? (
           <StepBody title="Connect X" done={Boolean(view.x)} doneLabel={view.x ? `${view.x.handle || view.x.name || "X"} connected` : ""}>
             {view.x ? null : (

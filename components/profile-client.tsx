@@ -138,7 +138,7 @@ export function ProfileClient({ noticeFromServer = "" }: { noticeFromServer?: st
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-      <section className="border border-ink/15 bg-paper/75 p-6 md:p-8">
+      <section className="sheet rise border border-ink/15 p-6 md:p-8">
         <div className="flex items-center gap-4">
           {me.image ? <img src={me.image} alt="" className="h-16 w-16 object-cover" /> : <span className="grid h-16 w-16 place-items-center bg-ink font-display text-2xl text-yellow">F</span>}
           <div>
@@ -188,7 +188,7 @@ export function ProfileClient({ noticeFromServer = "" }: { noticeFromServer?: st
           Sign out
         </button>
       </section>
-      <section className="border border-ink/15 bg-paper/75 p-6 md:p-8">
+      <section className="sheet rise border border-ink/15 p-6 md:p-8">
         <p className="font-mono text-[0.72rem] tracking-[0.18em] text-teal uppercase">Robinhood Chain</p>
         <h2 className="mt-2 font-display text-3xl font-bold tracking-tight">Wallet</h2>
         <p className="mt-3 text-sm leading-relaxed text-ink-soft">

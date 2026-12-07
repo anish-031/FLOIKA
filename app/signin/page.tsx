@@ -20,8 +20,8 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
   return (
     <InnerPage
       kicker="Account"
-      title="Three doors. One room."
-      lede="X, Discord, or Google. Each one is a real sign-in and each one opens the same FLOIKA account. The profile is the next room."
+      title="One account. Three ways in."
+      lede="X, Discord, or Google. Any of them signs you in and opens the same profile, where the other two can be linked."
     >
       <SignInPanel modes={authModes()} error={error} next={query.next} />
     </InnerPage>

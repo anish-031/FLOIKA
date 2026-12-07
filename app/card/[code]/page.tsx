@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { InnerPage } from "@/components/inner-page";
+import { CropMarks, ProofStamp } from "@/components/marks";
 import { cardByCode } from "@/lib/wl";
 
 export const dynamic = "force-dynamic";
@@ -25,13 +26,17 @@ export default async function CardPage({ params }: { params: Promise<{ code: str
   return (
     <InnerPage kicker="Member card" title={data.x?.handle || data.user.name || "FLOIKA member"} lede={data.card.socialNote}>
       <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
-        <div className="border border-ink/15 bg-paper p-4">
-          {data.character?.src ? <img src={data.character.src} alt={data.character.label} className="mx-auto h-72 w-auto object-contain" /> : null}
+        <div className="sheet border border-ink/15 bg-paper p-4">
+          <CropMarks />
+          {data.character?.src ? <img src={data.character.src} alt={data.character.label} className="rise mx-auto h-72 w-auto object-contain" /> : null}
           <p className="mt-3 text-center font-display text-2xl font-bold">{data.character?.label || data.card.characterId}</p>
           <p className="text-center font-mono text-xs tracking-[0.16em] uppercase text-teal">{data.card.tier}</p>
         </div>
-        <div className="border border-ink/15 bg-paper/80 p-6">
-          <p className="font-mono text-[0.72rem] tracking-[0.16em] uppercase">Score {data.card.total}/100 · {data.card.status}</p>
+        <div className="sheet border border-ink/15 p-6">
+          <div className="flex items-start justify-between gap-4">
+            <p className="font-mono text-[0.72rem] tracking-[0.16em] uppercase">Score {data.card.total}/100 · {data.card.status}</p>
+            <ProofStamp />
+          </div>
           <dl className="mt-4 grid gap-3 text-sm">
             <div><dt className="text-ink-soft">X</dt><dd>{data.x?.handle || "Not connected"}</dd></div>
             <div><dt className="text-ink-soft">Discord</dt><dd>{data.discord?.handle || data.discord?.name || "Not connected"}</dd></div>

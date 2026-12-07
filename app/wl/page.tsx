@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Whitelist" };
 export default async function WlPage() {
   const session = await auth();
   return (
-    <InnerPage kicker="Whitelist" title="Four steps. Then the card." lede="X, Discord, a Robinhood Chain signature, and the quests. Anything the X API cannot prove stays pending review, in those words.">
+    <InnerPage kicker="Whitelist" title="Four marks. Then the card." lede="X, Discord, a Robinhood Chain signature, and the quests. A check that reaches X is verified. Anything that does not stays pending review, and the page says so.">
       {session?.user?.id ? (
         <WlWizard />
       ) : (

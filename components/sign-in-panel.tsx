@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { AuthModes, Social } from "@/lib/account-types";
 import { startProvider } from "@/app/signin/actions";
+import { CropMarks } from "@/components/marks";
 
 const ROWS: { id: Social; title: string; body: string }[] = [
   { id: "x", title: "X", body: "A full sign-in. It lands on your profile, and it is the account the whitelist quests check." },
@@ -32,8 +33,9 @@ export function SignInPanel({ modes, error, next }: { modes: AuthModes; error?: 
                 setPending(row.id);
                 void startProvider(row.id, "login", next);
               }}
-              className="flex items-start justify-between gap-4 border border-ink/20 bg-paper/80 p-5 text-left transition hover:-translate-y-0.5 hover:border-ink disabled:translate-y-0 disabled:opacity-50"
+              className="sheet flex items-start justify-between gap-4 border border-ink/20 p-5 text-left hover:border-ink disabled:translate-y-0 disabled:opacity-50"
             >
+              <CropMarks />
               <span>
                 <span className="block font-display text-3xl font-bold tracking-tight">{row.title}</span>
                 <span className="mt-1 block text-sm leading-relaxed text-ink-soft">{row.body}</span>

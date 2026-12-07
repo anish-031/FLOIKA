@@ -162,6 +162,18 @@
   animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
+.sheet {
+  position: relative;
+  background: color-mix(in srgb, var(--paper) 86%, transparent);
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.35s ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sheet:hover {
+    transform: translateY(-2px);
+  }
+}
+
 .grain {
   position: fixed;
   inset: 0;
