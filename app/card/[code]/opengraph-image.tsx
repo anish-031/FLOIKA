@@ -33,7 +33,7 @@ export default async function CardImage({ params }: { params: Promise<{ code: st
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", width: 680, height: "100%", padding: 56 }}>
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ display: "flex", fontSize: 22, letterSpacing: 4 }}>FLOIKA MEMBER</div>
-            <div style={{ display: "flex", fontSize: 64, fontWeight: 800, lineHeight: 1, marginTop: 16 }}>{data?.x?.handle || label}</div>
+            <div style={{ display: "flex", fontSize: 64, fontWeight: 800, lineHeight: 1, marginTop: 16 }}>{data?.x?.handle || data?.x?.name || data?.user.name || label}</div>
             <div style={{ display: "flex", fontSize: 28, marginTop: 12 }}>{`${label} · ${data?.card.tier || "common"}`}</div>
           </div>
           <div style={{ display: "flex", flexDirection: "column", fontSize: 26 }}>

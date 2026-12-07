@@ -72,6 +72,18 @@ export function WlWizard() {
     await load();
   }
 
+  async function connectSocial(provider: "x" | "discord") {
+    setBusy(true);
+    setError(null);
+    try {
+      await startProvider(provider, "link", "/wl");
+    } catch {
+      // The action redirects back to this page. Refresh either way.
+    }
+    await load();
+    setBusy(false);
+  }
+
   async function linkWallet() {
     setBusy(true);
     setError(null);
@@ -134,8 +146,8 @@ export function WlWizard() {
         {step === 0 ? (
           <StepBody title="Connect X" done={Boolean(view.x)} doneLabel={view.x ? `${view.x.handle || view.x.name || "X"} connected` : ""}>
             {view.x ? null : (
-              <button type="button" className="bg-ink px-4 py-3 font-mono text-xs tracking-[0.14em] text-yellow uppercase" onClick={() => startProvider("x", "link", "/wl")}>
-                Connect X
+              <button type="button" className="bg-ink px-4 py-3 font-mono text-xs tracking-[0.14em] text-yellow uppercase disabled:opacity-50" disabled={busy} onClick={() => connectSocial("x")}>
+                {busy ? "Connecting" : "Connect X"}
               </button>
             )}
           </StepBody>
@@ -143,8 +155,8 @@ export function WlWizard() {
         {step === 1 ? (
           <StepBody title="Connect Discord" done={Boolean(view.discord)} doneLabel={view.discord ? `${view.discord.handle || view.discord.name || "Discord"} connected` : ""}>
             {view.discord ? null : (
-              <button type="button" className="bg-ink px-4 py-3 font-mono text-xs tracking-[0.14em] text-yellow uppercase" onClick={() => startProvider("discord", "link", "/wl")}>
-                Connect Discord
+              <button type="button" className="bg-ink px-4 py-3 font-mono text-xs tracking-[0.14em] text-yellow uppercase disabled:opacity-50" disabled={busy} onClick={() => connectSocial("discord")}>
+                {busy ? "Connecting" : "Connect Discord"}
               </button>
             )}
           </StepBody>

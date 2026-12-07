@@ -170,8 +170,8 @@ export function ProfileClient({ noticeFromServer = "" }: { noticeFromServer?: st
                       <button type="button" className="border border-ink/25 px-3 py-2 font-mono text-[0.68rem] tracking-[0.14em] uppercase" disabled={busy !== null} onClick={() => connect(provider.id, "replace")}>
                         Change
                       </button>
-                      <button type="button" className="font-mono text-[0.68rem] tracking-[0.14em] uppercase disabled:opacity-40" disabled={me.identities.length < 2 || busy === provider.id} onClick={() => unlink(provider.id)}>
-                        {me.identities.length < 2 ? "Last login" : "Disconnect"}
+                      <button type="button" className="font-mono text-[0.68rem] tracking-[0.14em] uppercase disabled:opacity-40" disabled={me.identities.length < 2 || busy === provider.id} title={me.identities.length < 2 ? "The last sign-in stays on the account." : "Disconnect"} onClick={() => unlink(provider.id)}>
+                        Disconnect
                       </button>
                     </>
                   ) : (

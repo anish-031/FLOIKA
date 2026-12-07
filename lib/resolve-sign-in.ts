@@ -110,7 +110,7 @@ function profileOf(social: { provider: Social; salt: string | null }, profile: u
     return {
       provider,
       providerAccountId: accountId,
-      handle: username ? `@${username}` : null,
+      handle: username ? `@${username}` : social.salt ? "@floika_demo" : null,
       name: stringOf(data.name) ?? user.name ?? "Demo on X",
       email: stringOf(data.email) ?? user.email ?? null,
       image: stringOf(data.profile_image_url) ?? user.image ?? null,
@@ -123,7 +123,7 @@ function profileOf(social: { provider: Social; salt: string | null }, profile: u
     return {
       provider,
       providerAccountId: accountId,
-      handle: stringOf(data.username) ?? stringOf(data.global_name),
+      handle: stringOf(data.username) ?? stringOf(data.global_name) ?? (social.salt ? "floika_demo" : null),
       name: stringOf(data.global_name) ?? stringOf(data.username) ?? user.name ?? null,
       email: stringOf(data.email) ?? user.email ?? null,
       image: user.image ?? null,

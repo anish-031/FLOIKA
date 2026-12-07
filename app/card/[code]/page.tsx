@@ -24,7 +24,7 @@ export default async function CardPage({ params }: { params: Promise<{ code: str
     ["Notifications", data.quests.notifications ? "self-confirmed" : "open"],
   ] as const;
   return (
-    <InnerPage kicker="Member card" title={data.x?.handle || data.user.name || "FLOIKA member"} lede={data.card.socialNote}>
+    <InnerPage kicker="Member card" title={data.x?.handle || data.x?.name || data.user.name || "FLOIKA member"} lede={data.card.socialNote}>
       <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
         <div className="sheet border border-ink/15 bg-paper p-4">
           <CropMarks />
@@ -38,7 +38,7 @@ export default async function CardPage({ params }: { params: Promise<{ code: str
             <ProofStamp />
           </div>
           <dl className="mt-4 grid gap-3 text-sm">
-            <div><dt className="text-ink-soft">X</dt><dd>{data.x?.handle || "Not connected"}</dd></div>
+            <div><dt className="text-ink-soft">X</dt><dd>{data.x ? data.x.handle || data.x.name || "Connected" : "Not connected"}</dd></div>
             <div><dt className="text-ink-soft">Discord</dt><dd>{data.discord?.handle || data.discord?.name || "Not connected"}</dd></div>
             <div><dt className="text-ink-soft">Wallet</dt><dd className="font-mono">{data.wallet || "Not connected"}</dd></div>
             <div><dt className="text-ink-soft">Referrals</dt><dd>{data.referralCount}</dd></div>
