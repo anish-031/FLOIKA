@@ -348,13 +348,22 @@ function questDone(state: QuestState) {
 
 export async function submitApplication(userId: string, input: { supportText?: string; whyText?: string }, refCode: string | null) {
   const [identities, wallet, app] = await Promise.all([listIdentities(userId), getWallet(userId), getApplication(userId)]);
+  const user = await getUser(userId);
+  if (user?.banned) return { ok: false as const, error: "This account is banned." };
   if (!identities.some((item) => item.provider === "x")) return { ok: false as const, error: "Connect X first." };
   if (!identities.some((item) => item.provider === "discord")) return { ok: false as const, error: "Connect Discord first." };
   if (!wallet) return { ok: false as const, error: "Connect a Robinhood Chain wallet first." };
-  if (!questDone(app.followState) || !questDone(app.likeState) || !questDone(app.repostState) || !questDone(app.replyState)) {
-    return { ok: false as const, error: "Finish every quest, or mark the ones X cannot check." };
-  }
-  if (!app.notifications) return { ok: false as const, error: "Confirm that notifications are on. That one is self-reported." };
+  const { listQuests } = await import("@/lib/admin-data");
+  const required = (await listQuests()).filter((quest) => quest.enabled && quest.required);
+  const unmet = required.find((quest) => {
+    if (quest.type === "follow") return !questDone(app.followState);
+    if (quest.type === "like") return !questDone(app.likeState);
+    if (quest.type === "repost") return !questDone(app.repostState);
+    if (quest.type === "reply") return !questDone(app.replyState);
+    if (quest.type === "notifications") return !app.notifications;
+    return false;
+  });
+  if (unmet) return { ok: false as const, error: `Finish ${unmet.title}, or mark it for review.` };
   if (app.status === "approved" || app.status === "approved_gtd" || app.status === "approved_fcfs" || app.status === "rejected") {
     return { ok: false as const, error: "This application is already reviewed." };
   }

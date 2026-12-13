@@ -19,7 +19,7 @@ function isNextRedirect(error: unknown) {
 export async function startDemoAdmin() {
   if (!demoAllowed() || !demoAdminEmail()) redirect("/signin?error=Demo%20admin%20needs%20ADMIN_EMAILS.");
   try {
-    await signIn("demo", { social: "google", salt: DEMO_ADMIN_SALT, role: "admin", redirectTo: "/admin/wl" });
+    await signIn("demo", { social: "google", salt: DEMO_ADMIN_SALT, role: "admin", redirectTo: "/admin" });
   } catch (error) {
     if (isNextRedirect(error)) throw error;
     redirect("/signin?error=Demo%20admin%20sign-in%20failed.");

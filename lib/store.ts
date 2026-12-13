@@ -23,6 +23,7 @@ export type User = {
   email: string | null;
   image: string | null;
   points: number;
+  banned?: boolean;
   createdAt: string;
 };
 
@@ -786,5 +787,46 @@ export async function cacheSet(key: string, payload: string, ttlMs: number) {
   return withFile((db) => {
     db.cache = db.cache.filter((item) => item.key !== key && item.expiresAt > nowIso());
     db.cache.push({ key, payload, expiresAt });
+  });
+}
+
+export async function listUsers(): Promise<User[]> {
+  if (dbIsPostgres()) {
+    const rows = await (await import("@/lib/prisma")).prisma().user.findMany({ orderBy: { createdAt: "desc" }, take: 200 });
+    return rows.map((row) => ({
+      id: row.id,
+      name: row.name,
+      email: row.email,
+      image: row.image,
+      points: row.points,
+      banned: row.banned,
+      createdAt: row.createdAt.toISOString(),
+    }));
+  }
+  return withFile((db) => db.users.map((user) => ({ ...user, banned: Boolean(user.banned) })));
+}
+
+export async function setUserPoints(userId: string, points: number) {
+  const next = Math.max(0, Math.round(points));
+  if (dbIsPostgres()) {
+    await (await import("@/lib/prisma")).prisma().user.update({ where: { id: userId }, data: { points: next } });
+    return;
+  }
+  return withFile((db) => {
+    const user = db.users.find((item) => item.id === userId);
+    if (!user) throw new Error("Account not found.");
+    user.points = next;
+  });
+}
+
+export async function setUserBanned(userId: string, banned: boolean) {
+  if (dbIsPostgres()) {
+    await (await import("@/lib/prisma")).prisma().user.update({ where: { id: userId }, data: { banned } });
+    return;
+  }
+  return withFile((db) => {
+    const user = db.users.find((item) => item.id === userId);
+    if (!user) throw new Error("Account not found.");
+    user.banned = banned;
   });
 }

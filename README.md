@@ -4,7 +4,7 @@ Marketing site for FLOIKA, a 1,000-piece portrait collection. Ten portraits are 
 
 Accounts sign in with X, Discord, or Google, and can link a Robinhood Chain wallet with a signature. Raids are checked on the server. Keys, callback URLs, and the X API access the checks need are in [SETUP.md](SETUP.md). Without those keys the site runs in demo mode. Copy `.env.example` to `.env.local` before `npm run dev`.
 
-The theme is a yellow proofing room: signal yellow, ink, and a magma accent. Portraits are treated like printer’s proofs — crop marks, sheet numbers, and a light table — rather than a dark cinematic space.
+The site is a white field with a lime accent. Character art sits on pastel cards. Admin access is the verified Google or Discord email in `ADMIN_EMAILS` (example: `anishgupta031@gmail.com`). In demo mode, sign in and choose Preview as admin.
 
 ## Run locally
 

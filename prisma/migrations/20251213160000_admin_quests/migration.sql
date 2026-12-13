@@ -1,0 +1,27 @@
+ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "banned" BOOLEAN NOT NULL DEFAULT false;
+
+CREATE TABLE IF NOT EXISTS "wl_quests" (
+  "id" TEXT NOT NULL,
+  "title" TEXT NOT NULL,
+  "body" TEXT NOT NULL DEFAULT '',
+  "type" TEXT NOT NULL,
+  "target_url" TEXT NOT NULL DEFAULT '',
+  "target_handle" TEXT NOT NULL DEFAULT '',
+  "xp" INTEGER NOT NULL DEFAULT 100,
+  "required" BOOLEAN NOT NULL DEFAULT true,
+  "enabled" BOOLEAN NOT NULL DEFAULT true,
+  "position" INTEGER NOT NULL DEFAULT 0,
+  "requires" TEXT NOT NULL DEFAULT '',
+  "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT "wl_quests_pkey" PRIMARY KEY ("id")
+);
+
+CREATE TABLE IF NOT EXISTS "audit_log" (
+  "id" TEXT NOT NULL,
+  "actor_id" TEXT NOT NULL,
+  "action" TEXT NOT NULL,
+  "target" TEXT NOT NULL DEFAULT '',
+  "detail" TEXT NOT NULL DEFAULT '',
+  "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT "audit_log_pkey" PRIMARY KEY ("id")
+);

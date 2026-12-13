@@ -13,6 +13,7 @@ model User {
   email        String?
   image        String?
   points       Int      @default(0)
+  banned       Boolean  @default(false)
   referralCode String?  @unique @map("referral_code")
   createdAt    DateTime @default(now()) @map("created_at")
 
@@ -106,6 +107,34 @@ model PendingLink {
   expiresAt DateTime @map("expires_at")
 
   @@map("pending_links")
+}
+
+model WlQuest {
+  id           String   @id
+  title        String
+  body         String   @default("")
+  type         String
+  targetUrl    String   @default("") @map("target_url")
+  targetHandle String   @default("") @map("target_handle")
+  xp           Int      @default(100)
+  required     Boolean  @default(true)
+  enabled      Boolean  @default(true)
+  position     Int      @default(0)
+  requires     String   @default("")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@map("wl_quests")
+}
+
+model AuditLog {
+  id        String   @id
+  actorId   String   @map("actor_id")
+  action    String
+  target    String   @default("")
+  detail    String   @default("")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("audit_log")
 }
 
 model ApiCache {

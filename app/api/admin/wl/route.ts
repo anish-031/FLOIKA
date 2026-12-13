@@ -1,20 +1,13 @@
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
-import { isAdmin } from "@/lib/admin";
-import { auth } from "@/lib/auth";
 import { sameOrigin } from "@/lib/origin";
-import { getUser, listIdentities } from "@/lib/store";
+import { requireAdminApi } from "@/lib/require-admin";
 import { ensureCode, getSettings, listApplications, reviewApplication, saveSettings } from "@/lib/wl";
 
 export const runtime = "nodejs";
 
 async function gate() {
-  const session = await auth();
-  if (!session?.user?.id) return { error: NextResponse.json({ error: "Sign in first." }, { status: 401 }) };
-  const user = await getUser(session.user.id);
-  const identities = user ? await listIdentities(user.id) : [];
-  if (!user || !isAdmin(user, identities)) return { error: NextResponse.json({ error: "This account is not an admin." }, { status: 403 }) };
-  return { user };
+  return requireAdminApi();
 }
 
 export async function GET() {

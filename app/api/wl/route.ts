@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { getWallet, listIdentities } from "@/lib/store";
+import { listQuests } from "@/lib/admin-data";
 import { ensureCard, ensureCode, getApplication, getSettings, referralList } from "@/lib/wl";
 import { sameOrigin } from "@/lib/origin";
 
@@ -29,6 +30,7 @@ export async function GET() {
     wallet: wallet ? { address: wallet.address, chainId: wallet.chainId } : null,
     referral: { ...referral, code },
     card,
+    quests: await listQuests(),
     xLive: process.env.X_API_MODE !== "mock" && !identities.find((item) => item.provider === "x")?.handle?.includes("demo") && Boolean(process.env.X_BEARER_TOKEN || process.env.AUTH_X_ID),
   });
 }
