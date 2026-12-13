@@ -12,7 +12,7 @@ export const marqueeItems = [
   "UNCOMMON × 200",
   "COMMON × 690",
   "ONE THOUSAND",
-  "THE YELLOW ROOM",
+  "IN THE VAULT",
 ];
 
 export const roadmap = [
