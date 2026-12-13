@@ -17,7 +17,7 @@ export function MintButton({ className = "" }: { className?: string }) {
     <>
       <Button
         onClick={() => setOpen(true)}
-        className={`h-12 rounded-full bg-ink px-6 text-sm tracking-wide text-yellow hover:bg-ink/90 ${className}`}
+        className={`h-11 rounded-full border border-black/10 bg-white px-5 text-sm font-medium text-ink hover:bg-[#f3f3f1] ${className}`}
       >
         Mint coming soon
       </Button>

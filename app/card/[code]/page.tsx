@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { InnerPage } from "@/components/inner-page";
-import { CropMarks, ProofStamp } from "@/components/marks";
+import { ProofStamp } from "@/components/marks";
 import { cardByCode } from "@/lib/wl";
 
 export const dynamic = "force-dynamic";
@@ -25,13 +25,20 @@ export default async function CardPage({ params }: { params: Promise<{ code: str
   ] as const;
   return (
     <InnerPage kicker="Member card" title={data.x?.handle || data.x?.name || data.user.name || "FLOIKA member"} lede={data.card.socialNote}>
-      <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
-        <div className="sheet border border-ink/15 bg-paper p-4">
-          <CropMarks />
-          {data.character?.src ? <img src={data.character.src} alt={data.character.label} className="rise mx-auto h-72 w-auto object-contain" /> : null}
-          <p className="mt-3 text-center font-display text-2xl font-bold">{data.character?.label || data.card.characterId}</p>
-          <p className="text-center font-mono text-xs tracking-[0.16em] uppercase text-teal">{data.card.tier}</p>
-        </div>
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,380px)_1fr]">
+        <article className={`lift rounded-[28px] p-3 ${data.card.tier === "legendary" ? "bg-[#f8efc8]" : data.card.tier === "rare" ? "bg-[#f8d7dc]" : data.card.tier === "uncommon" ? "bg-[#e6dff6]" : "bg-[#e7f6d8]"}`}>
+          <div className="rounded-[22px] bg-white p-4">
+            <div className="flex justify-between text-[0.65rem] font-semibold tracking-[0.16em] uppercase text-[#8a8a8a]">
+              <span>FLOIKA</span>
+              <span>{data.card.tier}</span>
+            </div>
+            <div className="relative mt-3 flex h-80 items-end justify-center rounded-2xl bg-[#f6f6f4]">
+              {data.character?.src ? <img src={data.character.src} alt={data.character.label} className="h-full w-auto object-contain object-bottom" /> : null}
+            </div>
+            <h2 className="mt-4 text-3xl font-bold">{data.character?.label || data.card.characterId}</h2>
+            <p className="text-sm text-[#8a8a8a]">{data.x?.handle || data.user.name || "FLOIKA member"}</p>
+          </div>
+        </article>
         <div className="sheet border border-ink/15 p-6">
           <div className="flex items-start justify-between gap-4">
             <p className="font-mono text-[0.72rem] tracking-[0.16em] uppercase">Score {data.card.total}/100 · {data.card.status}</p>

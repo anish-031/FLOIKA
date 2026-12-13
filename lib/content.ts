@@ -1,13 +1,8 @@
 export const navLinks = [
-  { href: "/#lore", label: "Lore" },
-  { href: "/#count", label: "Count" },
-  { href: "/#lineup", label: "Lineup" },
-  { href: "/#crew", label: "Crew" },
-  { href: "/#cast", label: "Cast" },
-  { href: "/wl", label: "Whitelist" },
-  { href: "/raids", label: "Raids" },
-  { href: "/#roadmap", label: "Roadmap" },
-  { href: "/#faq", label: "FAQ" },
+  { href: "/", label: "The Club" },
+  { href: "/wl", label: "Quests" },
+  { href: "/raids", label: "Leaderboard" },
+  { href: "/profile", label: "My Profile" },
 ] as const;
 
 export const marqueeItems = [

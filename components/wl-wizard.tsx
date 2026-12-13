@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ArrowUpRight, Bell, Heart, Lock, MessageCircle, Repeat2, Star, UserPlus, Wallet } from "lucide-react";
 import { useAccount, useSignMessage, useSwitchChain } from "wagmi";
 import { startProvider } from "@/app/signin/actions";
-import type { Application, MemberCard, WlSettings } from "@/lib/wl";
-import { robinhood } from "@/lib/chain";
 import { WalletButton } from "@/components/wallet-button";
+import { robinhood } from "@/lib/chain";
+import type { Application, MemberCard, WlSettings } from "@/lib/wl";
 
 type Identity = { handle: string | null; name: string | null; image: string | null };
 type View = {
@@ -17,12 +18,11 @@ type View = {
   referral: { code: string; count: number; list: { name: string }[] };
   card: MemberCard | null;
 };
-
-const STEPS = ["X", "Discord", "Wallet", "Quests"];
+type Filter = "all" | "required" | "social";
 
 export function WlWizard() {
   const [view, setView] = useState<View | null>(null);
-  const [step, setStep] = useState(0);
+  const [filter, setFilter] = useState<Filter>("all");
   const [error, setError] = useState<string | null>(null);
   const [detail, setDetail] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -35,7 +35,7 @@ export function WlWizard() {
   const { switchChainAsync } = useSwitchChain();
 
   async function load() {
-    const res = await fetch("/api/wl");
+    const res = await fetch("/api/wl", { cache: "no-store" });
     if (res.status === 401) {
       window.location.href = "/signin?next=/wl";
       return;
@@ -46,7 +46,6 @@ export function WlWizard() {
     setSupport(body.application?.supportText || "");
     setWhy(body.application?.whyText || "");
     setBoost(body.application?.boostUrl || "");
-    if (body.application?.status && body.application.status !== "draft") setStep(4);
   }
 
   useEffect(() => {
@@ -56,7 +55,6 @@ export function WlWizard() {
   async function quest(action: string, mode: "verify" | "attest") {
     setBusy(true);
     setError(null);
-    setDetail(null);
     const res = await fetch("/api/wl/quest", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -70,15 +68,16 @@ export function WlWizard() {
     }
     setDetail(body.detail || "Saved.");
     await load();
+    window.dispatchEvent(new Event("floika-campaign"));
   }
 
-  async function connectSocial(provider: "x" | "discord") {
+  async function connectSocial(provider: "x" | "discord", intent: "link" | "replace") {
     setBusy(true);
     setError(null);
     try {
-      await startProvider(provider, "link", "/wl");
+      await startProvider(provider, intent, "/wl");
     } catch {
-      // The action redirects back to this page. Refresh either way.
+      // Redirects back here.
     }
     await load();
     setBusy(false);
@@ -116,165 +115,149 @@ export function WlWizard() {
       return;
     }
     await load();
-    setStep(4);
+    window.dispatchEvent(new Event("floika-campaign"));
   }
 
-  if (!view) return <p className="font-mono text-xs tracking-[0.16em] uppercase text-ink-soft">{error || "Loading application"}</p>;
-  const done = view.application.status !== "draft";
+  if (!view) {
+    return <p className="text-sm text-[#8a8a8a]" aria-busy={!error}>{error || "Loading quests"}</p>;
+  }
+
+  const app = view.application;
+  const done = app.status !== "draft";
+  const xLocked = !view.x;
   const origin = typeof window === "undefined" ? "" : window.location.origin;
   const cardLink = `${origin}/card/${view.referral.code}`;
   const refLink = `${origin}/wl?ref=${view.referral.code}`;
-  const tweet = encodeURIComponent(`I'm in line for @FLOIKA.\n\nMember card: ${cardLink}\nJoin with me: ${refLink}`);
-  const intent = `https://twitter.com/intent/tweet?text=${tweet}`;
+  const tweetText = `I'm in line for @${view.settings.targetHandle}.\n\nMember card: ${cardLink}\nJoin with me: ${refLink}`;
+
+  const cards = [
+    { id: "wallet", group: "required" as const, title: "Connect your wallet", body: view.wallet ? shortAddress(view.wallet.address) : "Link and verify your wallet.", xp: 100, tile: "bg-[#e7f6d8]", icon: <Wallet className="h-4 w-4" />, tag: view.wallet ? "Done" : "Required", locked: false },
+    { id: "x", group: "required" as const, title: "Connect X", body: view.x ? view.x.handle || view.x.name || "Connected" : "The account the quests check.", xp: 150, tile: "bg-[#f8d7dc]", icon: <span className="text-sm font-bold">X</span>, tag: view.x ? "Done" : "Required", locked: false },
+    { id: "discord", group: "social" as const, title: "Join the Discord", body: view.discord ? view.discord.handle || view.discord.name || "Connected" : "Join the FLOIKA Discord.", xp: 150, tile: "bg-[#e6dff6]", icon: <MessageCircle className="h-4 w-4" />, tag: view.discord ? "Done" : "Required", locked: false },
+    { id: "follow", group: "social" as const, title: `Follow @${view.settings.targetHandle}`, body: "Follow FLOIKA on X.", xp: 150, tile: "bg-[#f8d7dc]", icon: <UserPlus className="h-4 w-4" />, tag: questTag(app.followState, xLocked), locked: xLocked },
+    { id: "like", group: "social" as const, title: "Like the post", body: "Like the campaign post.", xp: 100, tile: "bg-[#f8d7dc]", icon: <Heart className="h-4 w-4" />, tag: questTag(app.likeState, xLocked), locked: xLocked },
+    { id: "repost", group: "social" as const, title: "Repost the post", body: "Repost it from your account.", xp: 100, tile: "bg-[#f8d7dc]", icon: <Repeat2 className="h-4 w-4" />, tag: questTag(app.repostState, xLocked), locked: xLocked },
+    { id: "reply", group: "social" as const, title: "Reply, then paste the link", body: "The link must be your connected handle.", xp: 150, tile: "bg-[#f8d7dc]", icon: <MessageCircle className="h-4 w-4" />, tag: questTag(app.replyState, xLocked), locked: xLocked },
+    { id: "notes", group: "social" as const, title: "Turn on notifications", body: "Self-confirmed. X cannot check this.", xp: 50, tile: "bg-[#f8efc8]", icon: <Bell className="h-4 w-4" />, tag: app.notifications ? "Done" : xLocked ? "Locked" : "Optional", locked: xLocked },
+    { id: "friend", group: "social" as const, title: "Bring a friend", body: "Invite someone with your link.", xp: 200, tile: "bg-[#f8efc8]", icon: <UserPlus className="h-4 w-4" />, tag: "Optional", locked: false },
+  ].filter((card) => {
+    if (filter === "all") return true;
+    if (filter === "required") return ["wallet", "x", "discord", "follow", "like", "repost", "reply"].includes(card.id);
+    return card.group === "social";
+  });
 
   return (
     <div>
-      <div className="mb-3 h-1 bg-ink/10" aria-hidden>
-        <div className="h-full bg-ink transition-all" style={{ width: `${((Math.min(step, 3) + 1) / 4) * 100}%` }} />
-      </div>
-      <ol className="grid grid-cols-2 gap-2 md:grid-cols-4">
-        {STEPS.map((label, index) => (
-          <li key={label}>
-            <button type="button" onClick={() => setStep(index)} className={`w-full border px-3 py-3 text-left transition hover:-translate-y-0.5 ${step === index ? "border-ink bg-ink text-yellow" : "border-ink/15 bg-paper/80"}`}>
-              <span className="block font-mono text-[0.65rem] tracking-[0.16em] uppercase">{String(index + 1).padStart(2, "0")}</span>
-              <span className="mt-1 block font-display text-xl font-bold md:text-2xl">{label}</span>
-            </button>
-          </li>
+      <div className="mb-5 flex flex-wrap gap-2" role="tablist" aria-label="Quest filters">
+        {(["all", "required", "social"] as const).map((item) => (
+          <button key={item} type="button" role="tab" aria-selected={filter === item} onClick={() => setFilter(item)} className={`h-9 rounded-full px-4 text-sm ${filter === item ? "bg-lime font-medium" : "border border-black/10 bg-white text-[#444]"}`}>
+            {item === "all" ? "All quests" : item === "required" ? "Required" : "Social quests"}
+          </button>
         ))}
-      </ol>
-      <div key={step} className="rise sheet mt-6 border border-ink/15 p-5 md:p-8">
-        {step === 0 ? (
-          <StepBody title="Connect X" done={Boolean(view.x)} doneLabel={view.x ? `${view.x.handle || view.x.name || "X"} connected` : ""}>
-            {view.x ? null : (
-              <button type="button" className="bg-ink px-4 py-3 font-mono text-xs tracking-[0.14em] text-yellow uppercase disabled:opacity-50" disabled={busy} onClick={() => connectSocial("x")}>
-                {busy ? "Connecting" : "Connect X"}
-              </button>
-            )}
-          </StepBody>
-        ) : null}
-        {step === 1 ? (
-          <StepBody title="Connect Discord" done={Boolean(view.discord)} doneLabel={view.discord ? `${view.discord.handle || view.discord.name || "Discord"} connected` : ""}>
-            {view.discord ? null : (
-              <button type="button" className="bg-ink px-4 py-3 font-mono text-xs tracking-[0.14em] text-yellow uppercase disabled:opacity-50" disabled={busy} onClick={() => connectSocial("discord")}>
-                {busy ? "Connecting" : "Connect Discord"}
-              </button>
-            )}
-          </StepBody>
-        ) : null}
-        {step === 2 ? (
-          <StepBody title="Robinhood Chain wallet" done={Boolean(view.wallet)} doneLabel={view.wallet ? `${view.wallet.address.slice(0, 6)}…${view.wallet.address.slice(-4)} connected` : ""}>
-            <p className="text-sm text-ink-soft">Signature only. Chain id 4663. You can reconnect or change it from the profile. No transaction is sent.</p>
-            <div className="mt-4 flex flex-wrap gap-3">
-              <WalletButton />
-              {isConnected ? (
-                <button type="button" className="bg-ink px-4 py-3 font-mono text-xs tracking-[0.14em] text-yellow uppercase" disabled={busy} onClick={linkWallet}>
-                  {view.wallet ? "Reconnect" : "Sign to connect"}
-                </button>
-              ) : null}
-              {view.wallet ? (
-                <button type="button" className="border border-ink/25 px-4 py-3 font-mono text-xs tracking-[0.14em] uppercase" onClick={async () => { await fetch("/api/wallet/unlink", { method: "POST" }); await load(); }}>
-                  Change
-                </button>
-              ) : null}
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {cards.map((card) => (
+          <article key={card.id} className="lift flex min-h-[230px] flex-col rounded-2xl border border-[#ececec] bg-white p-5 shadow-[0_10px_30px_rgba(20,20,20,0.04)]">
+            <div className="flex items-start justify-between">
+              <span className={`grid h-11 w-11 place-items-center rounded-xl ${card.tile}`}>{card.icon}</span>
+              <span className={`rounded-full px-2.5 py-1 text-xs ${card.tag === "Required" || card.tag === "Done" ? "bg-[#e7f6c8]" : "text-[#8a8a8a]"}`}>{card.tag}</span>
             </div>
-          </StepBody>
-        ) : null}
-        {step === 3 ? (
-          <div>
-            <h2 className="font-display text-3xl font-bold">Quests</h2>
-            <p className="mt-2 text-sm text-ink-soft">
-              Target @{view.settings.targetHandle}. {view.settings.tweetUrl ? <a className="underline" href={view.settings.tweetUrl}>The post</a> : "No post URL yet."} Checks that can reach the X API are marked verified. Everything else is pending review, and it says so.
-            </p>
-            <ul className="mt-5 flex flex-col gap-4">
-              <QuestRow label={`Follow @${view.settings.targetHandle}`} state={view.application.followState} source={view.application.followSource} onVerify={() => quest("follow", "verify")} onAttest={() => quest("follow", "attest")} busy={busy} />
-              <QuestRow label="Like the post" state={view.application.likeState} source={view.application.likeSource} onVerify={() => quest("like", "verify")} onAttest={() => quest("like", "attest")} busy={busy} />
-              <QuestRow label="Repost the post" state={view.application.repostState} source={view.application.repostSource} onVerify={() => quest("repost", "verify")} onAttest={() => quest("repost", "attest")} busy={busy} />
-              <li className="border border-ink/15 p-4">
-                <p className="font-display text-xl font-semibold">Reply, then paste the link</p>
-                <p className="mt-1 text-sm text-ink-soft">The link must look like https://x.com/you/status/123 and use your connected handle. X confirms it when the API allows.</p>
-                <input className="mt-3 h-11 w-full border border-ink/20 bg-yellow/30 px-3 font-mono text-sm" value={reply} onChange={(event) => setReply(event.target.value)} placeholder="https://x.com/you/status/123" />
-                <div className="mt-3 flex flex-wrap gap-2">
-                  <button type="button" className="bg-ink px-3 py-2 font-mono text-[0.68rem] tracking-[0.14em] text-yellow uppercase" disabled={busy} onClick={() => quest("reply", "verify")}>Check reply</button>
-                  <button type="button" className="border border-ink/25 px-3 py-2 font-mono text-[0.68rem] tracking-[0.14em] uppercase" disabled={busy} onClick={() => quest("reply", "attest")}>Submit for review</button>
-                  <Mark state={view.application.replyState} source={view.application.replySource} />
-                </div>
-              </li>
-              <li className="border border-ink/15 p-4">
-                <label className="flex items-start gap-3 text-sm">
-                  <input type="checkbox" className="mt-1" checked={view.application.notifications} onChange={() => quest("notifications", "attest")} />
-                  <span>I turned on notifications for @{view.settings.targetHandle}. This cannot be checked. It stays self-confirmed.</span>
-                </label>
-              </li>
-            </ul>
-            <label className="mt-5 block text-sm">How can you support the project?
-              <textarea className="mt-2 h-24 w-full border border-ink/20 bg-yellow/30 p-3" value={support} onChange={(event) => setSupport(event.target.value)} maxLength={600} />
-            </label>
-            <label className="mt-4 block text-sm">Why should we give you WL?
-              <textarea className="mt-2 h-24 w-full border border-ink/20 bg-yellow/30 p-3" value={why} onChange={(event) => setWhy(event.target.value)} maxLength={600} />
-            </label>
-            <button type="button" className="mt-5 h-12 bg-ink px-6 font-mono text-sm tracking-[0.14em] text-yellow uppercase disabled:opacity-50" disabled={busy || done} onClick={submit}>
-              {done ? "Submitted" : "Submit application"}
-            </button>
-          </div>
-        ) : null}
-        {step === 4 && done ? (
-          <div>
-            <p className="font-mono text-[0.72rem] tracking-[0.16em] uppercase text-teal">Application {view.application.status}</p>
-            <h2 className="mt-2 font-display text-4xl font-bold">Boost your chance.</h2>
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-ink-soft">The post is prefilled with your member card and your referral link. Posting it is optional. A referral counts only after that person submits their own application.</p>
-            <a href={intent} target="_blank" rel="noreferrer" className="mt-5 inline-flex h-12 items-center bg-ink px-5 font-mono text-xs tracking-[0.14em] text-yellow uppercase">Post on X</a>
-            <p className="mt-4 break-all font-mono text-xs">Card {cardLink}</p>
-            <p className="mt-1 break-all font-mono text-xs">Referral {refLink}</p>
-            <label className="mt-4 block text-sm">Optional: paste the link to the post you made
-              <input className="mt-2 h-11 w-full border border-ink/20 bg-yellow/30 px-3 font-mono text-sm" value={boost} onChange={(event) => setBoost(event.target.value)} />
-            </label>
-            <button type="button" className="mt-3 border border-ink/25 px-4 py-2 font-mono text-[0.68rem] tracking-[0.14em] uppercase" onClick={async () => {
-              const res = await fetch("/api/wl/boost", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ url: boost }) });
-              const body = await res.json();
-              setError(res.ok ? null : body.error);
-              setDetail(res.ok ? "Post link saved." : null);
-            }}>Save post link</button>
-            {view.card ? <a className="mt-4 block text-sm underline" href={`/card/${view.card.code}`}>Open your member card</a> : null}
-          </div>
-        ) : null}
-        {error ? <p className="mt-4 text-sm">{error}</p> : null}
-        {detail ? <p className="mt-4 text-sm text-teal">{detail}</p> : null}
-        <div className="mt-6 flex justify-between">
-          <button type="button" className="font-mono text-xs tracking-[0.14em] uppercase disabled:opacity-30" disabled={step === 0} onClick={() => setStep((value) => Math.max(0, value - 1))}>Back</button>
-          {step < 3 ? <button type="button" className="font-mono text-xs tracking-[0.14em] uppercase" onClick={() => setStep((value) => value + 1)}>Next</button> : null}
-        </div>
+            <h2 className="mt-5 text-lg font-semibold">{card.title}</h2>
+            <p className="mt-1 text-sm text-[#8a8a8a]">{card.body}</p>
+            <div className="mt-auto flex items-center justify-between gap-2 pt-5">
+              <span className="inline-flex items-center gap-1 text-sm text-[#8a8a8a]"><Star className="h-3.5 w-3.5" /> +{card.xp} XP</span>
+              <CardAction card={card.id} locked={card.locked} busy={busy} view={view} isConnected={isConnected} onConnectX={() => connectSocial("x", "link")} onChangeX={() => connectSocial("x", "replace")} onConnectDiscord={() => connectSocial("discord", "link")} onChangeDiscord={() => connectSocial("discord", "replace")} onLinkWallet={linkWallet} onQuest={quest} />
+            </div>
+            {card.id === "reply" && !card.locked ? (
+              <label className="mt-3 block text-xs text-[#8a8a8a]" htmlFor="reply-url">
+                Reply link
+                <input id="reply-url" value={reply} onChange={(event) => setReply(event.target.value)} placeholder="https://x.com/you/status/123" className="mt-1 h-10 w-full rounded-lg border border-black/10 px-3 text-sm text-ink" />
+              </label>
+            ) : null}
+          </article>
+        ))}
       </div>
+      <fieldset className="mt-6 rounded-2xl border border-dashed border-black/15 p-4">
+        <legend className="px-2 text-xs font-semibold tracking-[0.14em] text-[#8a8a8a] uppercase">Optional</legend>
+        <label className="block text-sm" htmlFor="wl-support">How can you support the project?
+          <textarea id="wl-support" value={support} onChange={(event) => setSupport(event.target.value)} maxLength={600} className="mt-2 h-24 w-full rounded-xl border border-black/10 p-3" />
+        </label>
+        <label className="mt-3 block text-sm" htmlFor="wl-why">Why should we give you WL?
+          <textarea id="wl-why" value={why} onChange={(event) => setWhy(event.target.value)} maxLength={600} className="mt-2 h-24 w-full rounded-xl border border-black/10 p-3" />
+        </label>
+      </fieldset>
+      <button type="button" disabled={busy || done} onClick={submit} className="mt-4 h-11 rounded-full bg-lime px-5 text-sm font-medium disabled:opacity-50">{done ? "Submitted" : "Submit application"}</button>
+      {error ? <p className="mt-3 text-sm" role="alert">{error}</p> : null}
+      {detail ? <p className="mt-3 text-sm text-[#3c8f2e]">{detail}</p> : null}
+      {done ? (
+        <section className="mt-8 rounded-2xl border border-[#ececec] bg-white p-5">
+          <h2 className="text-2xl font-bold">Boost your chance.</h2>
+          <pre className="mt-3 whitespace-pre-wrap rounded-xl bg-[#f6f6f4] p-4 text-sm">{tweetText}</pre>
+          <a className="mt-3 inline-flex h-11 items-center rounded-full bg-lime px-5 text-sm font-medium" href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(tweetText)}`} target="_blank" rel="noreferrer">Post on X</a>
+        </section>
+      ) : null}
     </div>
   );
 }
 
-function StepBody({ title, done, doneLabel, children }: { title: string; done: boolean; doneLabel: string; children: React.ReactNode }) {
-  return (
-    <div>
-      <h2 className="font-display text-3xl font-bold">{title}</h2>
-      {done ? <p className="mt-3 font-mono text-sm tracking-[0.12em] uppercase text-teal">✓ {doneLabel}</p> : null}
-      <div className="mt-4">{children}</div>
-    </div>
-  );
+function questTag(state: string, locked: boolean) {
+  if (locked) return "Locked";
+  if (state === "verified" || state === "pending") return "Done";
+  return "Required";
 }
 
-function QuestRow({ label, state, source, onVerify, onAttest, busy }: { label: string; state: string; source: string | null; onVerify: () => void; onAttest: () => void; busy: boolean }) {
-  return (
-    <li className="flex flex-wrap items-center justify-between gap-3 border border-ink/15 p-4">
-      <div>
-        <p className="font-display text-xl font-semibold">{label}</p>
-        <Mark state={state} source={source} />
-      </div>
-      <div className="flex gap-2">
-        <button type="button" className="bg-ink px-3 py-2 font-mono text-[0.68rem] tracking-[0.14em] text-yellow uppercase" disabled={busy} onClick={onVerify}>Check on X</button>
-        <button type="button" className="border border-ink/25 px-3 py-2 font-mono text-[0.68rem] tracking-[0.14em] uppercase" disabled={busy} onClick={onAttest}>I did this</button>
-      </div>
-    </li>
-  );
+function shortAddress(address: string) {
+  return `${address.slice(0, 6)}…${address.slice(-4)}`;
 }
 
-function Mark({ state, source }: { state: string; source: string | null }) {
-  if (state === "verified") return <p className="text-sm text-teal">Verified on X</p>;
-  if (state === "pending") return <p className="text-sm text-ink-soft">{source === "attest" ? "Pending review · self-attested, not checked on X" : "Pending review"}</p>;
-  return <p className="text-sm text-ink-soft">Not done</p>;
+function CardAction({
+  card, locked, busy, view, isConnected, onConnectX, onChangeX, onConnectDiscord, onChangeDiscord, onLinkWallet, onQuest,
+}: {
+  card: string;
+  locked: boolean;
+  busy: boolean;
+  view: View;
+  isConnected: boolean;
+  onConnectX: () => void;
+  onChangeX: () => void;
+  onConnectDiscord: () => void;
+  onChangeDiscord: () => void;
+  onLinkWallet: () => void;
+  onQuest: (action: string, mode: "verify" | "attest") => void;
+}) {
+  if (locked) {
+    return <span className="inline-flex h-9 items-center gap-1 rounded-full bg-[#f3f3f3] px-3 text-sm text-[#9a9a9a]"><Lock className="h-3.5 w-3.5" /> Locked</span>;
+  }
+  if (card === "x") {
+    return view.x ? <Mini onClick={onChangeX} label="Change" /> : <Mini onClick={onConnectX} label="Connect" arrow busy={busy} />;
+  }
+  if (card === "discord") {
+    return view.discord ? <Mini onClick={onChangeDiscord} label="Change" /> : <Mini onClick={onConnectDiscord} label="Connect Discord" arrow busy={busy} />;
+  }
+  if (card === "wallet") {
+    return (
+      <span className="flex items-center gap-2">
+        <WalletButton />
+        {isConnected ? <Mini onClick={onLinkWallet} label={view.wallet ? "Reconnect" : "Sign"} busy={busy} /> : null}
+      </span>
+    );
+  }
+  if (card === "notes") {
+    return <Mini onClick={() => onQuest("notifications", "attest")} label={view.application.notifications ? "On" : "I did this"} busy={busy} />;
+  }
+  if (card === "friend") {
+    return <a className="inline-flex h-9 items-center gap-1 rounded-full border border-black/10 px-3 text-sm" href="#referrals">Invite <ArrowUpRight className="h-3.5 w-3.5" /></a>;
+  }
+  const state = card === "follow" ? view.application.followState : card === "like" ? view.application.likeState : card === "repost" ? view.application.repostState : view.application.replyState;
+  if (state === "verified" || state === "pending") return <span className="text-xs text-[#3c8f2e]">{state === "verified" ? "Verified on X" : "Pending review"}</span>;
+  return <Mini onClick={() => onQuest(card, "attest")} label="I did this" busy={busy} />;
+}
+
+function Mini({ onClick, label, busy, arrow }: { onClick: () => void; label: string; busy?: boolean; arrow?: boolean }) {
+  return (
+    <button type="button" disabled={busy} onClick={onClick} className="inline-flex h-9 items-center gap-1 rounded-full border border-black/10 bg-white px-3 text-sm disabled:opacity-50">
+      {label}
+      {arrow ? <ArrowUpRight className="h-3.5 w-3.5" /> : null}
+    </button>
+  );
 }

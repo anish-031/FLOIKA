@@ -9,11 +9,11 @@ export const metadata: Metadata = { title: "Whitelist" };
 export default async function WlPage() {
   const session = await auth();
   return (
-    <InnerPage kicker="Whitelist" title="Four marks. Then the card." lede="X, Discord, a Robinhood Chain signature, and the quests. A check that reaches X is verified. Anything that does not stays pending review, and the page says so.">
+    <InnerPage kicker="Your next adventure" title="Little quests. Big energy." lede="Make connections. Collect XP. Find your people.">
       {session?.user?.id ? (
         <WlWizard />
       ) : (
-        <a href="/signin?next=/wl" className="inline-flex h-12 items-center bg-ink px-6 font-mono text-sm tracking-[0.16em] text-yellow uppercase">
+        <a href="/signin?next=/wl" className="inline-flex h-11 items-center rounded-full bg-lime px-5 text-sm font-medium">
           Sign in to apply
         </a>
       )}
