@@ -40,13 +40,18 @@ export function Figure({
   className?: string;
   priority?: boolean;
 }) {
-  const label = `${member.label}, ${member.activity.toLowerCase()}`;
+  const label = member.label === "Coming soon" ? "Coming soon" : `${member.label}, ${member.activity.toLowerCase()}`;
   return (
     <div className={`relative ${className}`} role="img" aria-label={label}>
       {member.fringe ? (
         <span className="absolute bottom-[2%] left-1/2 h-4 w-[70%] -translate-x-1/2 rounded-full bg-[#fff6cc]/80 blur-md" aria-hidden />
       ) : null}
-      {member.src ? (
+      {!member.src && member.label === "Coming soon" ? (
+        <div className="flex h-full flex-col items-center justify-end pb-2">
+          <span className="mb-3 h-[62%] w-[46%] rounded-full bg-[#e4e1d8]" aria-hidden />
+          <span className="text-[0.65rem] font-semibold tracking-[0.14em] text-[#8a8a8a] uppercase">Soon</span>
+        </div>
+      ) : member.src ? (
         <Image
           src={member.src}
           alt={label}

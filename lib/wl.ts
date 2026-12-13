@@ -478,7 +478,7 @@ export async function cardByCode(code: string) {
       notifications: app.notifications,
     },
     referralCount: referrals.count,
-    character: cast ? { id: cast.id, label: cast.label, rarity: cast.rarity, src: cast.src } : null,
+    character: cast ? { id: cast.id, label: cast.label, rarity: cast.rarity, src: null } : null,
   };
 }
 

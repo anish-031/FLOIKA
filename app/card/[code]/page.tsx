@@ -34,7 +34,7 @@ export default async function CardPage({ params }: { params: Promise<{ code: str
               <span>{data.card.tier}</span>
             </div>
             <div className="relative mt-3 flex h-80 items-end justify-center rounded-2xl bg-[#f6f6f4]">
-              {data.character?.src ? <img src={data.character.src} alt={data.character.label} className="h-full w-auto object-contain object-bottom" /> : null}
+              <img src={`/api/card/${code}/art`} alt={data.character?.label || "Member plate"} className="h-full w-auto object-contain object-bottom" />
             </div>
             <h2 className="mt-4 text-3xl font-bold">{data.character?.label || data.card.characterId}</h2>
             <p className="text-sm text-[#8a8a8a]">{data.x?.handle || data.user.name || "FLOIKA member"}</p>

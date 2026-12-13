@@ -1,29 +1,23 @@
-import Image from "next/image";
+import { Figure } from "@/components/figure";
 import { SectionLabel } from "@/components/marks";
+import type { CastMember } from "@/lib/slots";
 
-export function Crew({ src }: { src: string | null }) {
+export function Crew({ figures }: { figures: CastMember[] }) {
   return (
-    <section id="crew" className="px-5 py-16 md:px-10 md:py-20">
-      <SectionLabel index="04">The crew</SectionLabel>
-      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-        <h2 className="max-w-xl font-display text-[clamp(2.4rem,5vw,4.6rem)] leading-[0.9] font-extrabold tracking-[-0.045em]">
-          Nine on the roof.
-        </h2>
-        <p className="max-w-sm text-ink-soft">
-          A group plate. Legendary, rare, and common in the same light.
-        </p>
-      </div>
-      <div className="relative mt-8 aspect-[16/9] overflow-hidden border border-ink/15 bg-obsidian">
-        {src ? (
-          <Image
-            src={src}
-            alt="The clan in front of a moonlit temple, Gold God at the centre"
-            fill
-            sizes="100vw"
-            className="object-cover object-center brightness-110 saturate-125"
-          />
-        ) : null}
-        <div className="pointer-events-none absolute inset-0 bg-[color-mix(in_srgb,var(--amber)_24%,transparent)] mix-blend-soft-light" />
+    <section id="crew" className="px-4 py-16 md:px-6 md:py-20">
+      <div className="mx-auto max-w-6xl">
+        <SectionLabel index="04">The crew</SectionLabel>
+        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <h2 className="max-w-xl text-4xl font-bold tracking-tight md:text-6xl">A first look, not the roll call.</h2>
+          <p className="max-w-sm text-[#8a8a8a]">The group plates stay private until the window opens. These three are the sneak peek.</p>
+        </div>
+        <div className="mt-8 grid grid-cols-3 gap-3 rounded-[28px] border border-[#ececec] bg-white p-4 sm:gap-6 sm:p-8">
+          {figures.map((member) => (
+            <div key={member.id} className="flex h-56 items-end justify-center sm:h-80">
+              <Figure member={member} className="h-full w-full" />
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );

@@ -20,12 +20,8 @@ export function CastGallery({ cast }: { cast: CastMember[] }) {
     <section id="cast" className="px-5 py-16 md:px-10 md:py-24">
       <SectionLabel index="05">The cast on the floor</SectionLabel>
       <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-        <h2 className="max-w-xl font-display text-[clamp(2.4rem,5vw,4.8rem)] leading-[0.9] font-extrabold tracking-[-0.045em]">
-          Fourteen plates. Not the thousand.
-        </h2>
-        <p className="max-w-sm text-ink-soft">
-          Two legendary, six rare, six common. The ten 1/1s are in the count and off this floor.
-        </p>
+        <h2 className="max-w-xl text-4xl font-bold tracking-tight md:text-6xl">Three plates. Not the thousand.</h2>
+        <p className="max-w-sm text-[#8a8a8a]">Gold God, Forest Warden, and Fox Ears are on the floor. The other plates are silhouettes until the window opens.</p>
       </div>
       <div className="mt-8 flex flex-wrap gap-2" role="tablist" aria-label="Rarity">
         {filters.map((item) => (
@@ -35,7 +31,7 @@ export function CastGallery({ cast }: { cast: CastMember[] }) {
             role="tab"
             aria-selected={filter === item}
             onClick={() => setFilter(item)}
-            className={`h-10 border px-4 font-mono text-[0.72rem] tracking-[0.14em] uppercase ${filter === item ? "border-ink bg-ink text-yellow" : "border-ink/20 bg-transparent"}`}
+            className={`h-10 rounded-full px-4 text-sm ${filter === item ? "bg-lime font-medium" : "border border-black/10 bg-white"}`}
           >
             {item}
           </button>
@@ -50,7 +46,8 @@ export function CastGallery({ cast }: { cast: CastMember[] }) {
           >
             <button
               type="button"
-              onClick={() =>
+              onClick={() => {
+                if (!member.src) return;
                 setActive({
                   id: member.id,
                   name: member.label,
@@ -59,8 +56,8 @@ export function CastGallery({ cast }: { cast: CastMember[] }) {
                   src: member.src,
                   alt: `${member.label}, full-body plate`,
                   blurb: `${member.label} — ${member.activity.toLowerCase()}. ${plateCopy(member.rarity)}`,
-                })
-              }
+                });
+              }}
               className="group w-full text-left"
             >
               <span className="relative block h-72 transition-transform duration-300 ease-out group-hover:-translate-y-2 motion-reduce:transition-none sm:h-80">

@@ -18,25 +18,26 @@ import { RaidsBand } from "@/components/raids-band";
 import { Roadmap } from "@/components/roadmap";
 import { Supply } from "@/components/supply";
 import { Team } from "@/components/team";
-import { findCast, loadCast, loadScenes } from "@/lib/slots";
+import { comingSoon, findCast, loadPublicCast, loadScenes } from "@/lib/slots";
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "CreativeWork",
   name: "FLOIKA",
   description:
-    "A 1,000-piece portrait collection. This floor shows two legendaries, six rares, and six commons in the city.",
+    "A 1,000-piece portrait collection. This page shows a first look: three plates, and the rest still in the vault.",
   genre: "Portrait collection",
 };
 
 export default function Page() {
-  const cast = loadCast();
+  const cast = loadPublicCast();
   const scenes = loadScenes();
   const heroFigures = [
     findCast(cast, "forest-warden"),
     findCast(cast, "gold-god"),
-    findCast(cast, "locs"),
+    findCast(cast, "fox-ears"),
   ];
+  const floor = [...cast, ...comingSoon(5)];
 
   return (
     <Providers>
@@ -50,18 +51,18 @@ export default function Page() {
       <main>
         <Hero scene={scenes.hero} figures={heroFigures} />
         <Marquee />
-        <Lineup banner={scenes.lineup} mobile={scenes.posterMobile} />
-        <Filmstrip cast={cast} />
-        <Crew src={scenes.crew} />
-        <Activities scenes={{ rooftop: scenes.rooftop, market: scenes.market }} />
-        <Lore scene={scenes.showdown} />
+        <Lineup figures={heroFigures} />
+        <Filmstrip cast={floor} />
+        <Crew figures={heroFigures} />
+        <Activities />
+        <Lore />
         <Supply />
-        <CastGallery cast={cast} />
+        <CastGallery cast={floor} />
         <Roadmap />
         <Team />
         <Faq />
         <RaidsBand />
-        <Community src={scenes.crowd} mobile={scenes.posterMobile} />
+        <Community />
         <Finale sky={scenes.sky} />
       </main>
       <Footer />

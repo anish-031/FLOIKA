@@ -54,7 +54,7 @@ const CAST: Array<Omit<CastMember, "src"> & { file: string }> = [
   { id: "curly", rarity: "Common", number: 326, label: "Curly Glasses", activity: "Sigma", pose: "stand", fringe: false, file: "cast/curly" },
 ];
 
-const SCENES: SceneName[] = ["hero", "lineup", "crew", "rooftop", "market", "showdown", "crowd", "posterMobile", "sky"];
+export const PEEK_IDS = ["gold-god", "forest-warden", "fox-ears"] as const;
 
 function findPublic(base: string): string | null {
   for (const ext of [".webp", ".png", ".jpg", ".jpeg", ".avif"]) {
@@ -68,15 +68,49 @@ function findPublic(base: string): string | null {
 export function loadCast(): CastMember[] {
   return CAST.map(({ file, ...member }) => ({
     ...member,
-    src: findPublic(file),
+    src: (PEEK_IDS as readonly string[]).includes(member.id) ? findPublic(file) : null,
   }));
 }
 
+export function loadPublicCast(): CastMember[] {
+  return PEEK_IDS.map((id) => findCast(loadCast(), id));
+}
+
+export function comingSoon(count = 6): CastMember[] {
+  return Array.from({ length: count }, (_, index) => ({
+    id: `soon-${index + 1}`,
+    rarity: "Common" as const,
+    number: 0,
+    label: "Coming soon",
+    activity: "Vault",
+    pose: "stand" as const,
+    fringe: false,
+    src: null,
+  }));
+}
+
+export function castFile(id: string): string | null {
+  if (!CAST.some((member) => member.id === id)) return null;
+  const name = `${id}.webp`;
+  const hidden = path.join(process.cwd(), "private", "cast", name);
+  const shown = path.join(process.cwd(), "public", "cast", name);
+  if (fs.existsSync(hidden)) return hidden;
+  if ((PEEK_IDS as readonly string[]).includes(id) && fs.existsSync(shown)) return shown;
+  return null;
+}
+
 export function loadScenes(): SceneMap {
-  return SCENES.reduce((map, name) => {
-    map[name] = findPublic(name === "posterMobile" ? "scenes/poster-mobile" : `scenes/${name}`);
-    return map;
-  }, {} as SceneMap);
+  return {
+    hero: findPublic("scenes/hero"),
+    sky: findPublic("scenes/sky"),
+    lineup: null,
+    crew: null,
+    rooftop: null,
+    market: null,
+    showdown: null,
+    crowd: null,
+    posterMobile: null,
+  };
 }
 
 export function findCast(cast: CastMember[], id: string): CastMember {

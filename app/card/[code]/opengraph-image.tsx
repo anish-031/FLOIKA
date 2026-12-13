@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { readFile } from "fs/promises";
-import path from "path";
 import sharp from "sharp";
+import { castFile } from "@/lib/slots";
 import { cardByCode } from "@/lib/wl";
 
 export const runtime = "nodejs";
@@ -13,10 +13,10 @@ export default async function CardImage({ params }: { params: Promise<{ code: st
   const data = await cardByCode(code);
   const label = data?.character?.label || "FLOIKA";
   let portrait: string | null = null;
-  const src = data?.character?.src?.split("?")[0];
+  const src = data ? castFile(data.card.characterId) : null;
   if (src) {
     try {
-      const file = await readFile(path.join(process.cwd(), "public", src.replace(/^\//, "")));
+      const file = await readFile(src);
       const png = await sharp(file).png().resize({ height: 900, fit: "inside" }).toBuffer();
       portrait = `data:image/png;base64,${png.toString("base64")}`;
     } catch {

@@ -1,14 +1,13 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SectionLabel } from "@/components/marks";
 
 gsap.registerPlugin(ScrollTrigger);
 
-export function Lore({ scene }: { scene: string | null }) {
+export function Lore() {
   const plate = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -35,35 +34,20 @@ export function Lore({ scene }: { scene: string | null }) {
   }, []);
 
   return (
-    <section id="lore" className="relative overflow-hidden px-5 py-20 md:px-10 md:py-32">
-      <div className="relative grid items-end gap-10 lg:grid-cols-12">
+    <section id="lore" className="px-4 py-20 md:px-6 md:py-28">
+      <div className="mx-auto grid max-w-6xl items-end gap-10 lg:grid-cols-12">
         <div className="lg:col-span-6">
           <SectionLabel index="06">Lore</SectionLabel>
-          <h2 className="font-display text-[clamp(2.6rem,6vw,5.2rem)] leading-[0.9] font-extrabold tracking-[-0.045em]">
-            The shift is the story.
-          </h2>
-          <div className="mt-6 max-w-md space-y-4 text-lg leading-relaxed text-ink-soft">
-            <p>
-              FLOIKA is one thousand portraits in a room that stays yellow. This page
-              does not hang the squares. It follows a shift: figures at work, after
-              the bell, and in motion.
-            </p>
-            <p>
-              Gold God and Forest Warden meet in the open. Six rares and six commons
-              keep the rest of the shift. The ten 1/1s stay in the count, off this floor.
-            </p>
+          <h2 className="text-4xl font-bold tracking-tight md:text-6xl">The shift is the story.</h2>
+          <div className="mt-6 max-w-md space-y-4 text-lg leading-relaxed text-[#8a8a8a]">
+            <p>FLOIKA is one thousand portraits. This page does not hang them all. It shows three, and keeps the rest of the shift in the vault.</p>
+            <p>Gold God, Forest Warden, and Fox Ears are the public look. The ten 1/1s stay off this floor.</p>
           </div>
         </div>
-        <div ref={plate} className="relative aspect-[16/10] overflow-hidden border border-ink/15 bg-obsidian lg:col-span-6 lg:aspect-auto lg:min-h-[520px]">
-          {scene ? (
-            <Image
-              src={scene}
-              alt="Gold God and Forest Warden facing each other"
-              fill
-              sizes="(max-width: 1024px) 100vw, 50vw"
-              className="object-cover object-center"
-            />
-          ) : null}
+        <div ref={plate} className="flex aspect-[16/10] items-end justify-center gap-4 rounded-[28px] border border-[#ececec] bg-[#f3f6ea] p-6 lg:col-span-6 lg:min-h-[420px]">
+          <span className="h-40 w-16 rounded-full bg-[#ddd8c8] sm:h-64" aria-hidden />
+          <span className="h-52 w-20 rounded-full bg-[#e7e2d4] sm:h-80" aria-hidden />
+          <span className="h-40 w-16 rounded-full bg-[#ddd8c8] sm:h-64" aria-hidden />
         </div>
       </div>
     </section>

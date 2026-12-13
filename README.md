@@ -44,27 +44,9 @@ Every secret the app reads is listed in `.env.example` and [SETUP.md](SETUP.md):
 
 Whitelist checks that reach X are marked verified. Self-attest and the notifications checkbox stay pending review. Without `SORSA_API_KEY`, the member card says whether it used public X metrics or the stand-in scorer.
 
-## Art slots
+## Art
 
-The page is built for full-body plates and finished scenes, not square PFP tiles. Drop a file in and reload. The first match wins: `.webp`, `.png`, `.jpg`, `.jpeg`, `.avif`.
-
-Scenes (full compositions — when present they replace the stand-in figures in that frame):
-
-- `public/scenes/hero.webp` — empty FLOIKA city
-- `public/scenes/lineup.webp` — wide tier lineup
-- `public/scenes/crew.webp` — rooftop group
-- `public/scenes/rooftop.webp`, `market.webp`, `showdown.webp`
-- `public/scenes/crowd.webp` — clan poster, same file as the lineup until a separate plate arrives
-- `public/scenes/poster-mobile.webp` — vertical clan poster. Under 768px, lineup and community swap to it with a picture element.
-- `public/scenes/sky.webp` — sunrise terrace behind the closing window.
-
-Cast cutouts (transparent WebP). Fourteen sigma figures: Gold God, Forest Warden, six rares, six commons. 1/1 artwork is not shown.
-
-- `public/cast/gold-god.webp`, `forest-warden.webp`
-- `public/cast/fox-ears.webp`, `cyber-visor.webp`, `elf-gem.webp`, `pompadour.webp`, `builder.webp`, `oni-mask.webp`
-- `public/cast/buzz-fade.webp`, `carrier.webp`, `beanie.webp`, `backwards-cap.webp`, `locs.webp`, `shades.webp`, `cornrows.webp`, `reader.webp`, `curly.webp`, `cook.webp`
-
-Until those files exist, the page draws full-body stand-ins in the same frames.
+The public site shows three plates: Gold God, Forest Warden, and Fox Ears (`public/cast/`). The city and sky scenes in `public/scenes/` have no characters. Every other cutout and group plate lives in `private/` and is not served as a static file. A member card loads its own plate from `/api/card/{code}/art`.
 
 ## Motion
 

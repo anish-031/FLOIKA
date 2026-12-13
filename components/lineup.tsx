@@ -1,27 +1,23 @@
-import { KeyPoster } from "@/components/key-poster";
+import { Figure } from "@/components/figure";
 import { SectionLabel } from "@/components/marks";
+import type { CastMember } from "@/lib/slots";
 
-export function Lineup({ banner, mobile }: { banner: string | null; mobile: string | null }) {
+export function Lineup({ figures }: { figures: CastMember[] }) {
   return (
-    <section id="lineup" className="py-12 text-ink md:py-16">
-      <div className="px-5 md:px-10">
-        <SectionLabel index="02">
-          <span className="text-[#8a8a8a]">Clan key visual</span>
-        </SectionLabel>
-        <h2 className="max-w-xl font-display text-[clamp(2.4rem,5vw,4.4rem)] leading-[0.9] font-extrabold tracking-[-0.045em]">
-          The lineup.
-        </h2>
-      </div>
-      <div className="mt-6">
-        {banner ? (
-          <KeyPoster
-            src={banner}
-            mobileSrc={mobile}
-            alt="FLOIKA clan poster with Gold God centred"
-          />
-        ) : (
-          <p className="px-5 text-[#8a8a8a]">The lineup plate is not mounted.</p>
-        )}
+    <section id="lineup" className="px-4 py-16 md:px-6 md:py-20">
+      <div className="mx-auto max-w-6xl">
+        <SectionLabel index="02">First look</SectionLabel>
+        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <h2 className="max-w-xl text-4xl font-bold tracking-tight md:text-6xl">Three plates. The rest stays vaulted.</h2>
+          <p className="max-w-sm text-[#8a8a8a]">Gold God, Forest Warden, and Fox Ears are the public look. Every other plate is still unreleased.</p>
+        </div>
+        <ul className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-3">
+          {figures.map((member) => (
+            <li key={member.id} className="lift flex h-80 items-end justify-center rounded-[24px] border border-[#ececec] bg-[#f3f6ea] p-4">
+              <Figure member={member} className="h-full w-full" />
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
