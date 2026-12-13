@@ -19,7 +19,7 @@ export function Finale({ sky }: { sky: string | null }) {
             The window is shut.
           </h2>
           <p className="mt-4 max-w-md text-lg text-ink-soft">
-            One thousand portraits. The sun is up. Minting starts when this line changes, not before.
+            1,666 portraits. Minting starts when this line changes, not before.
           </p>
           <div className="mt-6">
             <MintButton />

@@ -19,7 +19,7 @@ const slots: ViewPiece[] = Array.from({ length: 10 }, (_, index) => ({
   blurb:
     index === 0
       ? "The first named of the ten. Black glass with the heat still in it."
-      : "A 1/1 portrait in the yellow room. No edition.",
+      : "A 1/1 portrait. No edition.",
 }));
 
 export function TheTen() {

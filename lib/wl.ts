@@ -133,6 +133,8 @@ export async function saveSettings(input: Partial<WlSettings>) {
 }
 
 export async function campaignStats(): Promise<CampaignStats> {
+  const { ensureDemoShowcase } = await import("@/lib/demo-showcase");
+  await ensureDemoShowcase();
   const settings = await getSettings();
   const docs = await listDocs<Application>("wl:app:");
   const statuses = docs.map((item) => item.value.status).filter((status) => status && status !== "draft");

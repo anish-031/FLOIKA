@@ -64,7 +64,7 @@ export function Loader() {
       role="status"
       aria-live="polite"
       aria-busy={!leaving}
-      aria-label={leaving ? "FLOIKA is ready" : "Opening the yellow room"}
+      aria-label={leaving ? "FLOIKA is ready" : "Opening FLOIKA"}
     >
       <div
         className={`absolute inset-x-0 top-0 h-1/2 bg-yellow transition-transform duration-700 ease-[cubic-bezier(0.77,0,0.18,1)] motion-reduce:transition-none ${leaving ? "-translate-y-full" : ""}`}

@@ -1,6 +1,6 @@
 # FLOIKA
 
-Marketing site for FLOIKA, a 1,000-piece portrait collection. Ten portraits are 1/1, twenty are legendary, and the rest of the supply (80 rare, 200 uncommon, 690 common) is counted here and joins the public index when the mint window opens.
+Marketing site for FLOIKA, a 1,666-piece portrait collection. Ten are 1/1, twenty are legendary, eighty are rare, two hundred are uncommon, and 1,356 are common.
 
 Accounts sign in with X, Discord, or Google, and can link a Robinhood Chain wallet with a signature. Raids are checked on the server. Keys, callback URLs, and the X API access the checks need are in [SETUP.md](SETUP.md). Without those keys the site runs in demo mode. Copy `.env.example` to `.env.local` before `npm run dev`.
 

@@ -18,7 +18,7 @@ const plex = IBM_Plex_Mono({
 });
 
 const description =
-  "FLOIKA is a 1,000-piece portrait collection on a yellow field. Ten 1/1s, twenty legendaries, and a mint window that is not open yet.";
+  "FLOIKA is a 1,666-piece portrait collection. Ten 1/1s, twenty legendaries, and a mint window that is not open yet.";
 
 function siteUrl() {
   if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL;
@@ -29,19 +29,19 @@ function siteUrl() {
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: {
-    default: "FLOIKA — One thousand portraits",
+    default: "FLOIKA — 1,666 portraits",
     template: "%s · FLOIKA",
   },
   description,
   openGraph: {
-    title: "FLOIKA — One thousand portraits",
+    title: "FLOIKA — 1,666 portraits",
     description,
     type: "website",
     siteName: "FLOIKA",
   },
   twitter: {
     card: "summary_large_image",
-    title: "FLOIKA — One thousand portraits",
+    title: "FLOIKA — 1,666 portraits",
     description,
   },
 };

@@ -40,7 +40,7 @@ export function Lore() {
           <SectionLabel index="06">Lore</SectionLabel>
           <h2 className="text-4xl font-bold tracking-tight md:text-6xl">The shift is the story.</h2>
           <div className="mt-6 max-w-md space-y-4 text-lg leading-relaxed text-[#8a8a8a]">
-            <p>FLOIKA is one thousand portraits. This page does not hang them all. It shows three, and keeps the rest of the shift in the vault.</p>
+            <p>FLOIKA is 1,666 portraits. This page shows three. The rest of the collection stays in the vault.</p>
             <p>Gold God, Forest Warden, and Fox Ears are the public look. The ten 1/1s stay off this floor.</p>
           </div>
         </div>

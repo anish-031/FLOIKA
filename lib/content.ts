@@ -10,8 +10,8 @@ export const marqueeItems = [
   "LEGENDARY × 20",
   "RARE × 80",
   "UNCOMMON × 200",
-  "COMMON × 690",
-  "ONE THOUSAND",
+  "COMMON × 1,356",
+  "1,666 PIECES",
   "IN THE VAULT",
 ];
 
@@ -29,17 +29,17 @@ export const roadmap = [
   {
     index: "03",
     title: "Index",
-    body: "All one thousand portraits, searchable by rarity. The ten 1/1s are part of that index. They are not on this floor.",
+    body: "All 1,666 pieces, searchable by rarity. The ten 1/1s are part of that index. They are not on this page.",
   },
   {
     index: "04",
     title: "Gather",
-    body: "A night with the yellow actually on the walls. Time and city land with the holders.",
+    body: "A holders' night. Time and city are announced with the window.",
   },
   {
     index: "05",
     title: "Afterheat",
-    body: "What comes after the thousand is decided in the open. Nothing is promised past the window.",
+    body: "What comes after the 1,666 is decided in the open. Nothing is promised past the window.",
   },
 ] as const;
 
@@ -53,7 +53,7 @@ export const seats = [
 export const faqs = [
   {
     q: "What is FLOIKA?",
-    a: "A 1,000-piece portrait collection. Bold stylized characters on a vivid yellow field. Ten are unique. The rest are tiered: 20 legendary, 80 rare, 200 uncommon, 690 common.",
+    a: "A 1,666-piece portrait collection. Ten are 1/1. The editions are 20 legendary, 80 rare, 200 uncommon, and 1,356 common.",
   },
   {
     q: "When is the mint?",
@@ -69,11 +69,11 @@ export const faqs = [
   },
   {
     q: "What is a 1/1?",
-    a: "A portrait with no copies in the collection. There are ten. They are part of the thousand and they are not shown on this page.",
+    a: "A portrait with no copies. There are ten. They are part of the 1,666 and they are not shown on this page.",
   },
   {
     q: "Who is on this page?",
-    a: "A shift of the room: two legendaries, six rares, and ten commons, in full-body plates. Uncommons and the rest of each tier join the index when the window opens.",
+    a: "Three plates: Gold God, Forest Warden, and Fox Ears. The rest of the collection stays in the vault until the mint window.",
   },
   {
     q: "Who is behind it?",

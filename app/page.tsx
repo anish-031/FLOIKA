@@ -25,7 +25,7 @@ const jsonLd = {
   "@type": "CreativeWork",
   name: "FLOIKA",
   description:
-    "A 1,000-piece portrait collection. This page shows a first look: three plates, and the rest still in the vault.",
+    "A 1,666-piece portrait collection. This page shows three plates. The rest stays in the vault.",
   genre: "Portrait collection",
 };
 

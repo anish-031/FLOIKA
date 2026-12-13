@@ -24,19 +24,19 @@ export const tiers: Tier[] = [
     id: "uncommon",
     name: "Uncommon",
     count: 200,
-    note: "A wider band of the same yellow.",
+    note: "A wide band between rare and common.",
   },
   {
     id: "common",
     name: "Common",
-    count: 690,
-    note: "The room stands because of them.",
+    count: 1356,
+    note: "The largest share of the 1,666.",
   },
 ];
 
-const supply = tiers.reduce((sum, tier) => sum + tier.count, 0);
-if (supply !== 1000) {
-  throw new Error(`FLOIKA supply must be 1000, got ${supply}`);
+export const supply = tiers.reduce((sum, tier) => sum + tier.count, 0);
+if (supply !== 1666) {
+  throw new Error(`FLOIKA supply must be 1666, got ${supply}`);
 }
 
 export { pieces };

@@ -31,7 +31,7 @@ export function MintButton({ className = "" }: { className?: string }) {
               Mint coming soon
             </DialogTitle>
             <DialogDescription className="text-base leading-relaxed text-ink-soft">
-              The 1,000 portraits are not for sale on this page. A wallet here only
+              The 1,666 portraits are not for sale on this page. A wallet here only
               links an address to your account. It does not sign a transaction.
               When the window opens, the date lands here first, then on X and Discord.
             </DialogDescription>
@@ -39,7 +39,7 @@ export function MintButton({ className = "" }: { className?: string }) {
           <dl className="grid grid-cols-2 gap-px bg-ink/15 font-mono text-xs tracking-[0.14em] uppercase">
             <div className="bg-paper p-3">
               <dt className="text-ink-soft">Supply</dt>
-              <dd className="mt-1 text-lg tracking-normal text-ink">1,000</dd>
+              <dd className="mt-1 text-lg tracking-normal text-ink">1,666</dd>
             </div>
             <div className="bg-paper p-3">
               <dt className="text-ink-soft">Status</dt>

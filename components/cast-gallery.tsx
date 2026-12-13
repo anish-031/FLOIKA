@@ -20,7 +20,7 @@ export function CastGallery({ cast }: { cast: CastMember[] }) {
     <section id="cast" className="px-5 py-16 md:px-10 md:py-24">
       <SectionLabel index="05">The cast on the floor</SectionLabel>
       <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-        <h2 className="max-w-xl text-4xl font-bold tracking-tight md:text-6xl">Three plates. Not the thousand.</h2>
+        <h2 className="max-w-xl text-4xl font-bold tracking-tight md:text-6xl">Three plates. Not 1,666.</h2>
         <p className="max-w-sm text-[#8a8a8a]">Gold God, Forest Warden, and Fox Ears are on the floor. The other plates are silhouettes until the window opens.</p>
       </div>
       <div className="mt-8 flex flex-wrap gap-2" role="tablist" aria-label="Rarity">
@@ -77,7 +77,7 @@ export function CastGallery({ cast }: { cast: CastMember[] }) {
 }
 
 function plateCopy(rarity: ShownRarity) {
-  if (rarity === "Legendary") return "One of two legendary plates on the floor. Full figure, not a square crop.";
-  if (rarity === "Rare") return "One of six rare plates in this shift. The wider rare count is eighty.";
-  return "One of six commons in this clan frame. Six hundred and ninety keep the room standing.";
+  if (rarity === "Legendary") return "A public plate from the legendary edition of twenty.";
+  if (rarity === "Rare") return "A public plate from the rare edition of eighty.";
+  return "A public plate. The common edition is 1,356.";
 }

@@ -25,8 +25,8 @@ type Person = { id: string; name: string | null; email: string | null; points: n
 type Audit = { id: string; action: string; target: string; detail: string; createdAt: string };
 type Payload = { quests: QuestDef[]; applications: AppRow[]; settings: WlSettings; people: Person[]; audit: Audit[]; campaign: CampaignStats };
 
-export function AdminConsole() {
-  const [data, setData] = useState<Payload | null>(null);
+export function AdminConsole({ initial }: { initial: Payload }) {
+  const [data, setData] = useState<Payload>(initial);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("all");
@@ -61,7 +61,6 @@ export function AdminConsole() {
     window.dispatchEvent(new Event("floika-campaign"));
   }
 
-  if (!data) return <p className="text-sm text-[#8a8a8a]">{error || "Loading admin"}</p>;
   const rows = data.applications.filter((row) => {
     const hay = `${row.name} ${row.x} ${row.discord} ${row.wallet}`.toLowerCase();
     if (query && !hay.includes(query.toLowerCase())) return false;

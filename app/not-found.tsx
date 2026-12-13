@@ -9,7 +9,7 @@ export default function NotFound() {
           Not in the room.
         </h1>
         <p className="mt-5 max-w-sm text-lg text-ink-soft">
-          That page is not one of the thousand.
+          That page is not part of FLOIKA.
         </p>
         <Link
           href="/"

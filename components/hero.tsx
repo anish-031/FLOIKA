@@ -40,8 +40,8 @@ export function Hero({
       <div className="mx-auto grid max-w-6xl items-center gap-8 lg:grid-cols-[1.05fr_0.95fr]">
         <div className="rise">
           <p className="flex items-center gap-2 text-xs font-semibold tracking-[0.16em] text-[#8a8a8a] uppercase">The collection</p>
-          <h1 className="mt-3 max-w-xl text-5xl font-bold tracking-tight md:text-7xl">A thousand portraits. One club.</h1>
-          <p className="mt-4 max-w-md text-[#8a8a8a] md:text-lg">Characters on a clean field. Two legendaries, six rares, six commons — caught working, waiting, and moving.</p>
+          <h1 className="mt-3 max-w-xl text-5xl font-bold tracking-tight md:text-7xl">1,666 portraits. One club.</h1>
+          <p className="mt-4 max-w-md text-[#8a8a8a] md:text-lg">A closed collection. Three plates are public. The rest of the floor opens with the mint window.</p>
           <div className="mt-6 flex flex-wrap gap-3">
             <a href="/wl" className="inline-flex h-11 items-center rounded-full bg-lime px-5 text-sm font-medium">Quests</a>
             <a href="#cast" className="inline-flex h-11 items-center rounded-full border border-black/10 bg-white px-5 text-sm font-medium">See the cast</a>
