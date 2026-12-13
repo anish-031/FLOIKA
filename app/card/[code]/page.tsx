@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { InnerPage } from "@/components/inner-page";
 import { ProofStamp } from "@/components/marks";
+import { WlStatusBadge } from "@/components/wl-status-badge";
 import { cardByCode } from "@/lib/wl";
 
 export const dynamic = "force-dynamic";
@@ -41,7 +42,10 @@ export default async function CardPage({ params }: { params: Promise<{ code: str
         </article>
         <div className="sheet border border-ink/15 p-6">
           <div className="flex items-start justify-between gap-4">
-            <p className="font-mono text-[0.72rem] tracking-[0.16em] uppercase">Score {data.card.total}/100 · {data.card.status}</p>
+            <div className="flex flex-wrap items-center gap-3">
+              <p className="font-mono text-[0.72rem] tracking-[0.16em] uppercase">Score {data.card.total}/100</p>
+              <WlStatusBadge initial={data.card.status} href={`/api/card/${code}/status`} />
+            </div>
             <ProofStamp />
           </div>
           <dl className="mt-4 grid gap-3 text-sm">

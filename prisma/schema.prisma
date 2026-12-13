@@ -117,10 +117,15 @@ model ApiCache {
 }
 
 model WlSettings {
-  id           String @id @default("default")
-  targetHandle String @map("target_handle")
-  tweetId      String @default("") @map("tweet_id")
-  tweetUrl     String @default("") @map("tweet_url")
+  id           String  @id @default("default")
+  name         String  @default("Genesis Whitelist")
+  totalSpots   Int     @default(1000) @map("total_spots")
+  gtdSpots     Int     @default(200) @map("gtd_spots")
+  fcfsSpots    Int     @default(800) @map("fcfs_spots")
+  open         Boolean @default(true)
+  targetHandle String  @map("target_handle")
+  tweetId      String  @default("") @map("tweet_id")
+  tweetUrl     String  @default("") @map("tweet_url")
 
   @@map("wl_settings")
 }
@@ -132,6 +137,7 @@ model WlApplication {
   whyText       String    @default("") @map("why_text")
   boostUrl      String    @default("") @map("boost_url")
   notifications Boolean   @default(false)
+  reviewNote    String    @default("") @map("review_note")
   submittedAt   DateTime? @map("submitted_at")
   reviewedAt    DateTime? @map("reviewed_at")
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)

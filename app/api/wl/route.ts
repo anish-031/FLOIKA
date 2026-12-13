@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
@@ -41,5 +42,8 @@ export async function POST(req: Request) {
   const { submitApplication } = await import("@/lib/wl");
   const result = await submitApplication(session.user.id, body ?? {}, jar.get("floika_ref")?.value ?? null);
   if (!result.ok) return NextResponse.json({ error: result.error }, { status: 400 });
+  revalidatePath("/wl");
+  revalidatePath("/profile");
+  if (result.card?.code) revalidatePath(`/card/${result.card.code}`);
   return NextResponse.json(result);
 }

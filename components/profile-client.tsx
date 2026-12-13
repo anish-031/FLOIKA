@@ -7,6 +7,7 @@ import { startProvider } from "@/app/signin/actions";
 import type { AuthModes, Me, Social } from "@/lib/account-types";
 import { robinhood } from "@/lib/chain";
 import { WalletButton } from "@/components/wallet-button";
+import { WlStatusBadge } from "@/components/wl-status-badge";
 
 const PROVIDERS: { id: Social; label: string }[] = [
   { id: "x", label: "X" },
@@ -143,6 +144,7 @@ export function ProfileClient({ noticeFromServer = "" }: { noticeFromServer?: st
           {me.image ? <img src={me.image} alt="" className="h-16 w-16 object-cover" /> : <span className="grid h-16 w-16 place-items-center bg-ink font-display text-2xl text-yellow">F</span>}
           <div>
             <h2 className="font-display text-3xl font-bold tracking-tight">{me.name ?? "FLOIKA account"}</h2>
+            <div className="mt-2"><WlStatusBadge initial="draft" href="/api/wl/status" /></div>
             <p className="font-mono text-xs tracking-[0.14em] text-ink-soft uppercase">{me.points} raid points{me.admin ? " · admin" : ""}</p>
           </div>
         </div>

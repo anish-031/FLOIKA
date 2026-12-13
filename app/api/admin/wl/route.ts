@@ -1,9 +1,10 @@
+import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { isAdmin } from "@/lib/admin";
 import { auth } from "@/lib/auth";
 import { sameOrigin } from "@/lib/origin";
 import { getUser, listIdentities } from "@/lib/store";
-import { getSettings, listApplications, reviewApplication, saveSettings } from "@/lib/wl";
+import { ensureCode, getSettings, listApplications, reviewApplication, saveSettings } from "@/lib/wl";
 
 export const runtime = "nodejs";
 
@@ -38,10 +39,14 @@ export async function POST(req: Request) {
         tweetUrl: body.tweetUrl || current.tweetUrl,
       });
     }
-    if (body.userId && (body.status === "approved" || body.status === "rejected")) {
+    if (body.userId && (body.status === "pending" || body.status === "approved_gtd" || body.status === "approved_fcfs" || body.status === "rejected")) {
       await reviewApplication(body.userId, body.status);
+      const code = await ensureCode(body.userId);
+      revalidatePath(`/card/${code}`);
     }
-    return NextResponse.json({ ok: true, applications: await listApplications(), settings: await getSettings() });
+    revalidatePath("/wl");
+    revalidatePath("/profile");
+    return NextResponse.json({ ok: true, applications: await listApplications(), settings: await getSettings(), campaign: await (await import("@/lib/wl")).campaignStats() });
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : "Could not save." }, { status: 400 });
   }

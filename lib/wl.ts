@@ -8,15 +8,37 @@ import { scoreMember } from "@/lib/score";
 export type QuestState = "open" | "verified" | "pending";
 export type QuestSource = "x" | "attest" | null;
 
+export type WlStatus = "draft" | "submitted" | "pending" | "approved" | "approved_gtd" | "approved_fcfs" | "rejected";
+
 export type WlSettings = {
+  name: string;
+  totalSpots: number;
+  gtdSpots: number;
+  fcfsSpots: number;
+  open: boolean;
   targetHandle: string;
   tweetId: string;
   tweetUrl: string;
 };
 
+export type CampaignStats = {
+  name: string;
+  open: boolean;
+  totalSpots: number;
+  applications: number;
+  pending: number;
+  gtd: number;
+  fcfs: number;
+  rejected: number;
+  granted: number;
+  available: number;
+  updatedAt: string;
+};
+
 export type Application = {
   userId: string;
-  status: "draft" | "submitted" | "approved" | "rejected";
+  status: WlStatus;
+  reviewNote: string;
   followState: QuestState;
   followSource: QuestSource;
   likeState: QuestState;
@@ -64,24 +86,79 @@ const POOLS: Record<MemberCard["tier"], string[]> = {
   common: ["shades", "reader", "curly"],
 };
 
+function clampInt(value: unknown, fallback: number) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return fallback;
+  return Math.max(0, Math.min(1_000_000, Math.round(number)));
+}
+
 export function defaultSettings(): WlSettings {
   const handle = (process.env.WL_X_HANDLE || "floika").replace(/^@/, "");
   const tweetId = process.env.WL_TWEET_ID || "20";
   const tweetUrl = process.env.WL_TWEET_URL || `https://x.com/${handle}/status/${tweetId}`;
-  return { targetHandle: handle, tweetId, tweetUrl };
+  return { name: "Genesis Whitelist", totalSpots: 1000, gtdSpots: 200, fcfsSpots: 800, open: true, targetHandle: handle, tweetId, tweetUrl };
+}
+
+export function normalizeSettings(raw: Partial<WlSettings> | null | undefined): WlSettings {
+  const base = defaultSettings();
+  const merged = { ...base, ...(raw ?? {}) };
+  const totalSpots = Math.max(1, clampInt(merged.totalSpots, base.totalSpots));
+  return {
+    ...merged,
+    name: String(merged.name || base.name).slice(0, 80),
+    totalSpots,
+    gtdSpots: clampInt(merged.gtdSpots, base.gtdSpots),
+    fcfsSpots: clampInt(merged.fcfsSpots, base.fcfsSpots),
+    open: merged.open !== false,
+  };
+}
+
+export function statusLabel(status: string) {
+  if (status === "approved_gtd" || status === "approved") return "Approved for GTD";
+  if (status === "approved_fcfs") return "Approved for FCFS";
+  if (status === "rejected") return "Rejected";
+  if (status === "pending" || status === "submitted") return "Pending";
+  return "In progress";
 }
 
 export async function getSettings(): Promise<WlSettings> {
-  return (await getDoc<WlSettings>("wl:settings")) ?? defaultSettings();
+  return normalizeSettings(await getDoc<Partial<WlSettings>>("wl:settings"));
 }
 
-export async function saveSettings(input: WlSettings) {
-  const handle = input.targetHandle.replace(/^@/, "").trim();
-  const tweetId = input.tweetId.trim();
+export async function saveSettings(input: Partial<WlSettings>) {
+  const current = await getSettings();
+  const handle = (input.targetHandle ?? current.targetHandle).replace(/^@/, "").trim();
+  const tweetId = (input.tweetId ?? current.tweetId).trim();
   if (!/^[A-Za-z0-9_]{1,15}$/.test(handle)) throw new Error("Handle should be 1 to 15 letters, numbers, or underscores.");
   if (tweetId && !/^\d{1,30}$/.test(tweetId)) throw new Error("Post id should be the number from the X URL.");
-  const tweetUrl = input.tweetUrl.trim() || (tweetId ? `https://x.com/${handle}/status/${tweetId}` : "");
-  await setDoc("wl:settings", { targetHandle: handle, tweetId, tweetUrl });
+  const tweetUrl = (input.tweetUrl ?? current.tweetUrl).trim() || (tweetId ? `https://x.com/${handle}/status/${tweetId}` : "");
+  const next = normalizeSettings({ ...current, ...input, targetHandle: handle, tweetId, tweetUrl });
+  if (next.gtdSpots + next.fcfsSpots > next.totalSpots) throw new Error("GTD and FCFS spots cannot add up to more than the total.");
+  await setDoc("wl:settings", next);
+}
+
+export async function campaignStats(): Promise<CampaignStats> {
+  const settings = await getSettings();
+  const docs = await listDocs<Application>("wl:app:");
+  const statuses = docs.map((item) => item.value.status).filter((status) => status && status !== "draft");
+  const pending = statuses.filter((status) => status === "pending" || status === "submitted").length;
+  const gtd = statuses.filter((status) => status === "approved_gtd" || status === "approved").length;
+  const fcfs = statuses.filter((status) => status === "approved_fcfs").length;
+  const rejected = statuses.filter((status) => status === "rejected").length;
+  const granted = gtd + fcfs;
+  return {
+    name: settings.name,
+    open: settings.open,
+    totalSpots: settings.totalSpots,
+    applications: statuses.length,
+    pending,
+    gtd,
+    fcfs,
+    rejected,
+    granted,
+    available: Math.max(0, settings.totalSpots - granted),
+    updatedAt: new Date().toISOString(),
+  };
 }
 
 function blankApp(userId: string): Application {
@@ -98,6 +175,7 @@ function blankApp(userId: string): Application {
     replyState: "open",
     replySource: null,
     notifications: false,
+    reviewNote: "",
     supportText: "",
     whyText: "",
     boostUrl: "",
@@ -107,7 +185,8 @@ function blankApp(userId: string): Application {
 }
 
 export async function getApplication(userId: string): Promise<Application> {
-  return (await getDoc<Application>(`wl:app:${userId}`)) ?? blankApp(userId);
+  const stored = await getDoc<Partial<Application>>(`wl:app:${userId}`);
+  return { ...blankApp(userId), ...(stored ?? {}), userId, reviewNote: stored?.reviewNote || "" };
 }
 
 export async function saveApplication(app: Application) {
@@ -276,11 +355,15 @@ export async function submitApplication(userId: string, input: { supportText?: s
     return { ok: false as const, error: "Finish every quest, or mark the ones X cannot check." };
   }
   if (!app.notifications) return { ok: false as const, error: "Confirm that notifications are on. That one is self-reported." };
-  if (app.status === "approved" || app.status === "rejected") return { ok: false as const, error: "This application is already reviewed." };
+  if (app.status === "approved" || app.status === "approved_gtd" || app.status === "approved_fcfs" || app.status === "rejected") {
+    return { ok: false as const, error: "This application is already reviewed." };
+  }
+  const settings = await getSettings();
+  if (!settings.open) return { ok: false as const, error: "The whitelist campaign is closed." };
   app.supportText = (input.supportText || "").slice(0, 600);
   app.whyText = (input.whyText || "").slice(0, 600);
   const firstSubmit = app.status === "draft";
-  app.status = "submitted";
+  app.status = "pending";
   app.submittedAt = app.submittedAt || new Date().toISOString();
   await saveApplication(app);
   if (firstSubmit) await countReferral(userId, refCode);
@@ -420,10 +503,11 @@ export async function listApplications() {
   return rows.sort((a, b) => (b.submittedAt || "").localeCompare(a.submittedAt || ""));
 }
 
-export async function reviewApplication(userId: string, status: "approved" | "rejected") {
+export async function reviewApplication(userId: string, status: "pending" | "approved_gtd" | "approved_fcfs" | "rejected", note?: string) {
   const app = await getApplication(userId);
   if (app.status === "draft") throw new Error("That application is not submitted.");
   app.status = status;
+  if (typeof note === "string") app.reviewNote = note.slice(0, 500);
   app.reviewedAt = new Date().toISOString();
   await saveApplication(app);
   const card = await getDoc<MemberCard>(`card:${userId}`);

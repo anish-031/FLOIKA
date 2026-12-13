@@ -20,7 +20,7 @@ export function AdminWl({ initial, settings }: { initial: Row[]; settings: WlSet
   const [form, setForm] = useState(settings);
   const [error, setError] = useState<string | null>(null);
 
-  async function send(body: Record<string, string>) {
+  async function send(body: Record<string, string | number | boolean>) {
     setError(null);
     const res = await fetch("/api/admin/wl", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
     const data = await res.json();
@@ -56,8 +56,10 @@ export function AdminWl({ initial, settings }: { initial: Row[]; settings: WlSet
             <p className="text-sm text-ink-soft">{row.discord} · {row.wallet ? `${row.wallet.slice(0, 6)}…${row.wallet.slice(-4)}` : "no wallet"} · {row.referrals} referrals · {row.status}</p>
             {row.whyText ? <p className="mt-2 text-sm">{row.whyText}</p> : null}
             <div className="mt-3 flex gap-3 font-mono text-[0.68rem] tracking-[0.14em] uppercase">
-              <button type="button" onClick={() => send({ userId: row.userId, status: "approved" })}>Approve</button>
-              <button type="button" onClick={() => send({ userId: row.userId, status: "rejected" })}>Reject</button>
+              <button type="button" onClick={() => send({ userId: row.userId, status: "pending" })}>Pending</button>
+              <button type="button" onClick={() => send({ userId: row.userId, status: "approved_gtd" })}>Approved GTD</button>
+              <button type="button" onClick={() => send({ userId: row.userId, status: "approved_fcfs" })}>Approved FCFS</button>
+              <button type="button" onClick={() => send({ userId: row.userId, status: "rejected" })}>Rejected</button>
             </div>
           </li>
         ))}

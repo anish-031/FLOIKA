@@ -2,7 +2,8 @@ import { prisma } from "@/lib/prisma";
 
 type Application = {
   userId: string;
-  status: "draft" | "submitted" | "approved" | "rejected";
+  status: string;
+  reviewNote?: string;
   followState: string;
   followSource: string | null;
   likeState: string;
@@ -45,7 +46,16 @@ export async function prismaGetDoc<T>(key: string): Promise<T | null> {
   if (key === "wl:settings") {
     const row = await db.wlSettings.findUnique({ where: { id: "default" } });
     if (!row) return null;
-    return { targetHandle: row.targetHandle, tweetId: row.tweetId, tweetUrl: row.tweetUrl } as T;
+    return {
+      name: row.name,
+      totalSpots: row.totalSpots,
+      gtdSpots: row.gtdSpots,
+      fcfsSpots: row.fcfsSpots,
+      open: row.open,
+      targetHandle: row.targetHandle,
+      tweetId: row.tweetId,
+      tweetUrl: row.tweetUrl,
+    } as T;
   }
   if (key.startsWith("wl:app:")) {
     const userId = key.slice("wl:app:".length);
@@ -77,11 +87,30 @@ export async function prismaGetDoc<T>(key: string): Promise<T | null> {
 export async function prismaSetDoc(key: string, value: unknown) {
   const db = prisma();
   if (key === "wl:settings") {
-    const settings = value as { targetHandle: string; tweetId: string; tweetUrl: string };
+    const settings = value as {
+      name?: string;
+      totalSpots?: number;
+      gtdSpots?: number;
+      fcfsSpots?: number;
+      open?: boolean;
+      targetHandle: string;
+      tweetId: string;
+      tweetUrl: string;
+    };
+    const data = {
+      name: settings.name || "Genesis Whitelist",
+      totalSpots: settings.totalSpots ?? 1000,
+      gtdSpots: settings.gtdSpots ?? 200,
+      fcfsSpots: settings.fcfsSpots ?? 800,
+      open: settings.open !== false,
+      targetHandle: settings.targetHandle,
+      tweetId: settings.tweetId,
+      tweetUrl: settings.tweetUrl,
+    };
     await db.wlSettings.upsert({
       where: { id: "default" },
-      create: { id: "default", ...settings },
-      update: settings,
+      create: { id: "default", ...data },
+      update: data,
     });
     return;
   }
@@ -96,6 +125,7 @@ export async function prismaSetDoc(key: string, value: unknown) {
         whyText: app.whyText,
         boostUrl: app.boostUrl,
         notifications: app.notifications,
+        reviewNote: app.reviewNote || "",
         submittedAt: app.submittedAt ? new Date(app.submittedAt) : null,
         reviewedAt: app.reviewedAt ? new Date(app.reviewedAt) : null,
       },
@@ -105,6 +135,7 @@ export async function prismaSetDoc(key: string, value: unknown) {
         whyText: app.whyText,
         boostUrl: app.boostUrl,
         notifications: app.notifications,
+        reviewNote: app.reviewNote || "",
         submittedAt: app.submittedAt ? new Date(app.submittedAt) : null,
         reviewedAt: app.reviewedAt ? new Date(app.reviewedAt) : null,
       },
@@ -182,6 +213,7 @@ function applicationFrom(
     whyText: string;
     boostUrl: string;
     notifications: boolean;
+    reviewNote?: string;
     submittedAt: Date | null;
     reviewedAt: Date | null;
   },
@@ -201,6 +233,7 @@ function applicationFrom(
     replyState: quest("reply")?.state || "open",
     replySource: quest("reply")?.source || null,
     notifications: row.notifications,
+    reviewNote: row.reviewNote || "",
     supportText: row.supportText,
     whyText: row.whyText,
     boostUrl: row.boostUrl,

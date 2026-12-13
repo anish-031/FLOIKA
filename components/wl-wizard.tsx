@@ -5,6 +5,7 @@ import { ArrowUpRight, Bell, Heart, Lock, MessageCircle, Repeat2, Star, UserPlus
 import { useAccount, useSignMessage, useSwitchChain } from "wagmi";
 import { startProvider } from "@/app/signin/actions";
 import { WalletButton } from "@/components/wallet-button";
+import { WlStatusBadge } from "@/components/wl-status-badge";
 import { robinhood } from "@/lib/chain";
 import type { Application, MemberCard, WlSettings } from "@/lib/wl";
 
@@ -191,7 +192,8 @@ export function WlWizard() {
       {detail ? <p className="mt-3 text-sm text-[#3c8f2e]">{detail}</p> : null}
       {done ? (
         <section className="mt-8 rounded-2xl border border-[#ececec] bg-white p-5">
-          <h2 className="text-2xl font-bold">Boost your chance.</h2>
+          <WlStatusBadge initial={app.status} href="/api/wl/status" />
+          <h2 className="mt-3 text-2xl font-bold">Boost your chance.</h2>
           <pre className="mt-3 whitespace-pre-wrap rounded-xl bg-[#f6f6f4] p-4 text-sm">{tweetText}</pre>
           <a className="mt-3 inline-flex h-11 items-center rounded-full bg-lime px-5 text-sm font-medium" href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(tweetText)}`} target="_blank" rel="noreferrer">Post on X</a>
         </section>
