@@ -1,48 +1,15 @@
 "use client";
 
-import { ConnectButton } from "@rainbow-me/rainbowkit";
 import { useState } from "react";
 import { useAccount, useConnect, useDisconnect, useSwitchChain } from "wagmi";
 import { robinhood } from "@/lib/chain";
-import { walletConnectReady } from "@/lib/wagmi";
 
 function short(address: string) {
   return `${address.slice(0, 6)}…${address.slice(-4)}`;
 }
 
 export function WalletButton({ className = "" }: { className?: string }) {
-  if (walletConnectReady) return <RainbowWallet className={className} />;
   return <InjectedWallet className={className} />;
-}
-
-function RainbowWallet({ className }: { className: string }) {
-  return (
-    <ConnectButton.Custom>
-      {({ account, chain, openConnectModal, openChainModal, mounted }) => {
-        const ready = mounted;
-        if (!ready) return <span className={`inline-block h-11 w-28 border border-ink/15 ${className}`} />;
-        if (!account) {
-          return (
-            <button type="button" className={buttonClass(className)} onClick={openConnectModal}>
-              Connect wallet
-            </button>
-          );
-        }
-        if (chain?.unsupported) {
-          return (
-            <button type="button" className={buttonClass(className)} onClick={openChainModal}>
-              Switch to Robinhood
-            </button>
-          );
-        }
-        return (
-          <button type="button" className={buttonClass(className)} onClick={openChainModal}>
-            {account.displayName}
-          </button>
-        );
-      }}
-    </ConnectButton.Custom>
-  );
 }
 
 function InjectedWallet({ className }: { className: string }) {

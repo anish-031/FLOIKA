@@ -92,7 +92,7 @@ Sample tasks are created only in a new JSON database, so a local demo has someth
 - Reply links must match `https://x.com/<handle>/status/<id>` or the twitter.com form, and the handle must be the connected X account.
 - Admin targets default to `WL_X_HANDLE`, `WL_TWEET_ID`, and `WL_TWEET_URL`, then whatever was saved at `/admin/wl`.
 
-Member cards live at `/card/<code>` and the PNG is `/card/<code>/opengraph-image`. The score is chain (RPC balance, transaction count, and a nonce-based age estimate, max 40) plus social (max 60). Social uses Sorsa `GET /v3/score` with header `ApiKey: $SORSA_API_KEY` when that key is set. Otherwise it uses X public metrics if `X_BEARER_TOKEN` is set, and says so. With neither, a stable stand-in is computed from the handle and labeled stand-in, not Sorsa. Tiers are 0–24 common, 25–49 uncommon, 50–74 rare, 75–100 legendary. Uncommon is drawn from three common-floor cutouts because the repo has no uncommon plates. Assignment is deterministic and unique inside the tier until that tier’s plates run out.
+Member cards live at `/card/<code>` and the PNG is `/card/<code>/opengraph-image`. The score is chain (RPC balance, transaction count, and a nonce-based age estimate, max 40) plus social (max 60). Social uses Sorsa `GET /v3/score` with header `ApiKey: $SORSA_API_KEY` when that key is set. Otherwise it uses X public metrics if `X_BEARER_TOKEN` is set, and says so. With neither, a stable stand-in is computed from the handle and labeled stand-in, not Sorsa. The public site states the collection as 1,666 pieces and does not publish an edition split. Assignment is deterministic.
 
 Referrals use `?ref=code`. The count increases once, when the referred account submits the application. Self-referral is ignored.
 

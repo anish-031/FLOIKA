@@ -1,7 +1,7 @@
-import type { CastMember } from "@/lib/slots";
+import type { Plate } from "@/lib/slots";
 import { Figure } from "@/components/figure";
 
-export function Filmstrip({ cast }: { cast: CastMember[] }) {
+export function Filmstrip({ cast }: { cast: Plate[] }) {
   const loop = [...cast, ...cast];
   return (
     <section className="overflow-hidden border-y border-black/[0.06] bg-[#f3f6ea] py-6" aria-hidden>

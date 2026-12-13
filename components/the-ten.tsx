@@ -12,14 +12,14 @@ gsap.registerPlugin(ScrollTrigger);
 
 const slots: ViewPiece[] = Array.from({ length: 10 }, (_, index) => ({
   id: `one-${String(index + 1).padStart(2, "0")}`,
-  name: index === 0 ? "Obsidian Magma" : `1/1 · ${String(index + 1).padStart(2, "0")}`,
-  rarity: "1/1",
-  number: index + 1,
+  name: index === 0 ? "Obsidian Magma" : `Plate · ${String(index + 1).padStart(2, "0")}`,
+  rarity: "1,666 pieces",
+  number: 1666,
   src: null,
   blurb:
     index === 0
-      ? "The first named of the ten. Black glass with the heat still in it."
-      : "A 1/1 portrait. No edition.",
+      ? "The first named plate. Black glass with the heat still in it."
+      : "A plate from the 1,666.",
 }));
 
 export function TheTen() {
@@ -103,7 +103,7 @@ export function TheTen() {
               ) : (
                 <span className="flex h-full flex-col justify-between p-5">
                   <span className="font-mono text-xs tracking-[0.16em]">
-                    1/1 · {String(piece.number).padStart(2, "0")}
+                    1,666 pieces
                   </span>
                   <span className="font-display text-6xl font-extrabold tracking-tight">
                     {String(piece.number).padStart(2, "0")}
@@ -112,7 +112,7 @@ export function TheTen() {
               )}
               <span className="absolute bottom-4 left-4 bg-yellow px-3 py-2 text-ink">
                 <span className="block font-mono text-[0.65rem] tracking-[0.16em] uppercase">
-                  1/1 · {String(piece.number).padStart(2, "0")}
+                  1,666 pieces
                 </span>
                 <span className="block font-display text-2xl leading-none font-bold">{piece.name}</span>
               </span>

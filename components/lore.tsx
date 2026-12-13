@@ -41,7 +41,7 @@ export function Lore() {
           <h2 className="text-4xl font-bold tracking-tight md:text-6xl">The shift is the story.</h2>
           <div className="mt-6 max-w-md space-y-4 text-lg leading-relaxed text-[#8a8a8a]">
             <p>FLOIKA is 1,666 portraits. This page shows three. The rest of the collection stays in the vault.</p>
-            <p>Gold God, Forest Warden, and Fox Ears are the public look. The ten 1/1s stay off this floor.</p>
+            <p>Gold God, Forest Warden, and Fox Ears are the public look. The rest of the floor stays in the vault.</p>
           </div>
         </div>
         <div ref={plate} className="flex aspect-[16/10] items-end justify-center gap-4 rounded-[28px] border border-[#ececec] bg-[#f3f6ea] p-6 lg:col-span-6 lg:min-h-[420px]">

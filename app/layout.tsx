@@ -18,7 +18,7 @@ const plex = IBM_Plex_Mono({
 });
 
 const description =
-  "FLOIKA is a 1,666-piece portrait collection. Ten 1/1s, twenty legendaries, and a mint window that is not open yet.";
+  "FLOIKA is a 1,666-piece portrait collection. The mint window is not open yet.";
 
 function siteUrl() {
   if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL;

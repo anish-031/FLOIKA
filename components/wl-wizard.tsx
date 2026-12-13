@@ -75,11 +75,12 @@ export function WlWizard() {
   async function connectSocial(provider: "x" | "discord", intent: "link" | "replace") {
     setBusy(true);
     setError(null);
-    try {
-      await startProvider(provider, intent, "/wl");
-    } catch {
-      // Redirects back here.
+    const result = await startProvider(provider, intent, "/wl");
+    if ("url" in result) {
+      window.location.assign(result.url);
+      return;
     }
+    setError(result.error);
     await load();
     setBusy(false);
   }
@@ -245,7 +246,7 @@ function CardAction({
     );
   }
   if (card === "notes") {
-    return <Mini onClick={() => onQuest("notifications", "attest")} label={view.application.notifications ? "On" : "I did this"} busy={busy} />;
+    return <Mini onClick={() => onQuest("notifications", "attest")} label={view.application.notifications ? "Done" : "I did this"} busy={busy} />;
   }
   if (card === "friend") {
     return <a className="inline-flex h-9 items-center gap-1 rounded-full border border-black/10 px-3 text-sm" href="#referrals">Invite <ArrowUpRight className="h-3.5 w-3.5" /></a>;

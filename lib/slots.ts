@@ -24,6 +24,26 @@ export type CastMember = {
   src: string | null;
 };
 
+export type Plate = {
+  id: string;
+  label: string;
+  activity: string;
+  pose: Pose;
+  fringe: boolean;
+  src: string | null;
+};
+
+export function toPlate(member: CastMember): Plate {
+  return {
+    id: member.id,
+    label: member.label,
+    activity: member.activity,
+    pose: member.pose,
+    fringe: member.fringe,
+    src: member.src,
+  };
+}
+
 export type SceneName =
   | "hero"
   | "lineup"

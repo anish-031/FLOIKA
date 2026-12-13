@@ -1,44 +1,23 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import type { CastMember, ShownRarity } from "@/lib/slots";
+import { useState } from "react";
+import type { Plate } from "@/lib/slots";
 import { Figure } from "@/components/figure";
 import { SectionLabel } from "@/components/marks";
 import { PieceDialog, type ViewPiece } from "@/components/piece-dialog";
 
-const filters = ["All", "Legendary", "Rare", "Common"] as const;
-
-export function CastGallery({ cast }: { cast: CastMember[] }) {
-  const [filter, setFilter] = useState<(typeof filters)[number]>("All");
+export function CastGallery({ cast }: { cast: Plate[] }) {
   const [active, setActive] = useState<ViewPiece | null>(null);
-  const shown = useMemo(
-    () => (filter === "All" ? cast : cast.filter((member) => member.rarity === filter)),
-    [cast, filter],
-  );
 
   return (
     <section id="cast" className="px-5 py-16 md:px-10 md:py-24">
       <SectionLabel index="05">The cast on the floor</SectionLabel>
       <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
         <h2 className="max-w-xl text-4xl font-bold tracking-tight md:text-6xl">Three plates. Not 1,666.</h2>
-        <p className="max-w-sm text-[#8a8a8a]">Gold God, Forest Warden, and Fox Ears are on the floor. The other plates are silhouettes until the window opens.</p>
+        <p className="max-w-sm text-[#8a8a8a]">Gold God, Forest Warden, and Fox Ears are on the floor. The other plates stay in the vault until the window opens.</p>
       </div>
-      <div className="mt-8 flex flex-wrap gap-2" role="tablist" aria-label="Rarity">
-        {filters.map((item) => (
-          <button
-            key={item}
-            type="button"
-            role="tab"
-            aria-selected={filter === item}
-            onClick={() => setFilter(item)}
-            className={`h-10 rounded-full px-4 text-sm ${filter === item ? "bg-lime font-medium" : "border border-black/10 bg-white"}`}
-          >
-            {item}
-          </button>
-        ))}
-      </div>
-      <ul key={filter} className="mt-8 grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 lg:grid-cols-6">
-        {shown.map((member, index) => (
+      <ul className="mt-8 grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 lg:grid-cols-6">
+        {cast.map((member, index) => (
           <li
             key={member.id}
             className="rise"
@@ -51,11 +30,11 @@ export function CastGallery({ cast }: { cast: CastMember[] }) {
                 setActive({
                   id: member.id,
                   name: member.label,
-                  rarity: member.rarity,
-                  number: member.number,
+                  rarity: "1,666 pieces",
+                  number: 1666,
                   src: member.src,
                   alt: `${member.label}, full-body plate`,
-                  blurb: `${member.label} — ${member.activity.toLowerCase()}. ${plateCopy(member.rarity)}`,
+                  blurb: `${member.label}. A public plate from the 1,666.`,
                 });
               }}
               className="group w-full text-left"
@@ -64,7 +43,7 @@ export function CastGallery({ cast }: { cast: CastMember[] }) {
                 <Figure member={member} className="h-full w-full" />
               </span>
               <span className="mt-2 block font-mono text-[0.65rem] tracking-[0.14em] uppercase text-ink-soft">
-                {member.rarity} · {member.activity}
+                {member.label === "Coming soon" ? "Vault" : "Public plate"}
               </span>
               <span className="font-display text-lg leading-tight font-semibold">{member.label}</span>
             </button>
@@ -74,10 +53,4 @@ export function CastGallery({ cast }: { cast: CastMember[] }) {
       <PieceDialog piece={active} onClose={() => setActive(null)} />
     </section>
   );
-}
-
-function plateCopy(rarity: ShownRarity) {
-  if (rarity === "Legendary") return "A public plate from the legendary edition of twenty.";
-  if (rarity === "Rare") return "A public plate from the rare edition of eighty.";
-  return "A public plate. The common edition is 1,356.";
 }

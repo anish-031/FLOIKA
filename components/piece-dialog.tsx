@@ -50,7 +50,7 @@ export function PieceDialog({
               ) : (
                 <div className="flex h-full flex-col justify-between p-6">
                   <span className="font-mono text-xs tracking-[0.16em] uppercase">
-                    {shown.rarity} · {String(shown.number).padStart(2, "0")}
+                    1,666 pieces
                   </span>
                   <span className="font-display text-5xl font-extrabold tracking-tight">Proof</span>
                 </div>
@@ -59,7 +59,7 @@ export function PieceDialog({
             <div className="flex flex-col justify-between gap-8 p-6 md:p-8">
               <DialogHeader className="gap-3">
                 <p className="font-mono text-[0.72rem] tracking-[0.18em] uppercase text-magma">
-                  {shown.rarity} · {String(shown.number).padStart(2, "0")}
+                  1,666 pieces
                 </p>
                 <DialogTitle className="font-display text-4xl leading-none font-bold tracking-tight">
                   {shown.name}

@@ -8,11 +8,11 @@ import { PieceDialog, type ViewPiece } from "@/components/piece-dialog";
 
 const slots: ViewPiece[] = Array.from({ length: 20 }, (_, index) => ({
   id: `legendary-${String(index + 1).padStart(2, "0")}`,
-  name: `Legendary · ${String(index + 1).padStart(2, "0")}`,
-  rarity: "Legendary",
-  number: index + 1,
+  name: `Plate · ${String(index + 1).padStart(2, "0")}`,
+  rarity: "1,666 pieces",
+  number: 1666,
   src: null,
-  blurb: "One of twenty. Closer to the ten than to the crowd.",
+  blurb: "A plate from the 1,666.",
 }));
 
 export function Legendaries() {
@@ -31,13 +31,13 @@ export function Legendaries() {
 
   return (
     <section id="ring" className="px-5 py-16 md:px-10 md:py-24">
-      <SectionLabel index="05">Sheet B · legendary × 20</SectionLabel>
+      <SectionLabel index="05">The collection</SectionLabel>
       <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
         <h2 className="max-w-xl font-display text-[clamp(2.6rem,6vw,5.2rem)] leading-[0.9] font-extrabold tracking-[-0.045em]">
           The hot ring.
         </h2>
         <p className="max-w-sm text-ink-soft">
-          Twenty portraits. Not unique, not many. Open any frame for the plate.
+          Plates from the 1,666. Open a frame for the portrait.
         </p>
       </div>
       <ul className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 lg:gap-4">
@@ -65,7 +65,7 @@ export function Legendaries() {
                 )}
               </span>
               <span className="mt-2 block font-mono text-[0.65rem] tracking-[0.14em] uppercase text-ink-soft">
-                Legendary · {String(piece.number).padStart(2, "0")}
+                1,666 pieces
               </span>
               <span className="block font-display text-base leading-tight font-semibold">{piece.name}</span>
             </button>

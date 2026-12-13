@@ -1,5 +1,5 @@
 import Image from "next/image";
-import type { CastMember, Pose, ShownRarity } from "@/lib/slots";
+import type { Plate, Pose } from "@/lib/slots";
 
 const stroke = "#16140f";
 
@@ -36,7 +36,7 @@ export function Figure({
   className = "",
   priority = false,
 }: {
-  member: CastMember;
+  member: Plate;
   className?: string;
   priority?: boolean;
 }) {
@@ -61,15 +61,15 @@ export function Figure({
           className={`object-contain object-bottom ${member.fringe ? "drop-shadow-[0_14px_12px_rgba(255,246,214,0.72)]" : "drop-shadow-[0_12px_10px_rgba(22,20,15,0.28)]"}`}
         />
       ) : (
-        <StandIn pose={member.pose} rarity={member.rarity} />
+        <StandIn pose={member.pose} />
       )}
     </div>
   );
 }
 
-function StandIn({ pose, rarity }: { pose: Pose; rarity: ShownRarity }) {
+function StandIn({ pose }: { pose: Pose }) {
   const limb = limbs(pose);
-  const accent = rarity === "Legendary" ? "#ff3b1f" : rarity === "Rare" ? "#16140f" : "#3a3428";
+  const accent = "#16140f";
   return (
     <svg viewBox="0 0 200 460" className="h-full w-full overflow-visible" aria-hidden>
       <ellipse cx="100" cy="438" rx="62" ry="10" fill="rgba(22,20,15,0.16)" />

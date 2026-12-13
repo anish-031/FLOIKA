@@ -1,8 +1,8 @@
 import { Figure } from "@/components/figure";
 import { SectionLabel } from "@/components/marks";
-import type { CastMember } from "@/lib/slots";
+import type { Plate } from "@/lib/slots";
 
-export function Crew({ figures }: { figures: CastMember[] }) {
+export function Crew({ figures }: { figures: Plate[] }) {
   return (
     <section id="crew" className="px-4 py-16 md:px-6 md:py-20">
       <div className="mx-auto max-w-6xl">

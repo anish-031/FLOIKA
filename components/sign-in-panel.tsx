@@ -13,6 +13,7 @@ const ROWS: { id: Social; title: string; body: string }[] = [
 
 export function SignInPanel({ modes, error, next }: { modes: AuthModes; error?: string; next?: string }) {
   const [pending, setPending] = useState<Social | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   return (
     <div className="max-w-xl">
       {modes.demo ? (
@@ -20,7 +21,7 @@ export function SignInPanel({ modes, error, next }: { modes: AuthModes; error?: 
           Demo sign-in is on because the OAuth keys are not set. Each browser gets its own demo account. It is a stand-in, not a real X, Discord, or Google login. Turn it off with <span className="font-mono">AUTH_DEMO=0</span> once the keys exist.
         </p>
       ) : null}
-      {error ? <p className="mt-4 border border-magma/50 bg-paper p-4 text-sm text-ink">{error}</p> : null}
+      {error || actionError ? <p className="mt-4 border border-magma/50 bg-paper p-4 text-sm text-ink">{actionError || error}</p> : null}
       <div className="mt-6 flex flex-col gap-3">
         {ROWS.map((row) => {
           const mode = modes[row.id];
@@ -31,7 +32,14 @@ export function SignInPanel({ modes, error, next }: { modes: AuthModes; error?: 
               disabled={mode === "off" || pending !== null}
               onClick={() => {
                 setPending(row.id);
-                void startProvider(row.id, "login", next);
+                setActionError(null);
+                void startProvider(row.id, "login", next).then((result) => {
+                  if ("url" in result) window.location.assign(result.url);
+                  else {
+                    setActionError(result.error);
+                    setPending(null);
+                  }
+                });
               }}
               className="sheet flex items-start justify-between gap-4 border border-ink/20 p-5 text-left hover:border-ink disabled:translate-y-0 disabled:opacity-50"
             >
@@ -51,7 +59,13 @@ export function SignInPanel({ modes, error, next }: { modes: AuthModes; error?: 
         <button
           type="button"
           className="mt-4 inline-flex h-11 items-center rounded-full bg-[#d6f25c] px-5 text-sm font-medium"
-          onClick={() => void startDemoAdmin()}
+          onClick={() => {
+            setActionError(null);
+            void startDemoAdmin().then((result) => {
+              if ("url" in result) window.location.assign(result.url);
+              else setActionError(result.error);
+            });
+          }}
         >
           Preview as admin
         </button>

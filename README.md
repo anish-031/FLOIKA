@@ -1,6 +1,6 @@
 # FLOIKA
 
-Marketing site for FLOIKA, a 1,666-piece portrait collection. Ten are 1/1, twenty are legendary, eighty are rare, two hundred are uncommon, and 1,356 are common.
+Marketing site for FLOIKA, a 1,666-piece portrait collection. The public site states the total only.
 
 Accounts sign in with X, Discord, or Google, and can link a Robinhood Chain wallet with a signature. Raids are checked on the server. Keys, callback URLs, and the X API access the checks need are in [SETUP.md](SETUP.md). Without those keys the site runs in demo mode. Copy `.env.example` to `.env.local` before `npm run dev`.
 
@@ -54,6 +54,6 @@ The public site shows three plates: Gold God, Forest Warden, and Fox Ears (`publ
 - Smooth scroll (Lenis) synced to GSAP ScrollTrigger
 - Custom cursor on fine pointers
 - Desktop hero: a three.js light table of portrait planes with pointer parallax
-- Pinned horizontal rail for the ten 1/1s
+- Pinned horizontal rail for the portraits
 - Scroll-scrubbed supply bars and roadmap rule
 - `prefers-reduced-motion` skips the loader, smooth scroll, WebGL float, and pinned rail

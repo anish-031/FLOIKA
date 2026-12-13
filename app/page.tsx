@@ -18,7 +18,7 @@ import { RaidsBand } from "@/components/raids-band";
 import { Roadmap } from "@/components/roadmap";
 import { Supply } from "@/components/supply";
 import { Team } from "@/components/team";
-import { comingSoon, findCast, loadPublicCast, loadScenes } from "@/lib/slots";
+import { comingSoon, findCast, loadPublicCast, loadScenes, toPlate } from "@/lib/slots";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -36,8 +36,8 @@ export default function Page() {
     findCast(cast, "forest-warden"),
     findCast(cast, "gold-god"),
     findCast(cast, "fox-ears"),
-  ];
-  const floor = [...cast, ...comingSoon(5)];
+  ].map(toPlate);
+  const floor = [...heroFigures, ...comingSoon(5).map(toPlate)];
 
   return (
     <Providers>

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Image from "next/image";
-import type { CastMember } from "@/lib/slots";
+import type { Plate } from "@/lib/slots";
 import { MintButton } from "@/components/mint-dialog";
 import { Figure } from "@/components/figure";
 
@@ -11,7 +11,7 @@ export function Hero({
   figures,
 }: {
   scene: string | null;
-  figures: CastMember[];
+  figures: Plate[];
 }) {
   const stage = useRef<HTMLElement>(null);
 

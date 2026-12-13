@@ -62,11 +62,12 @@ export function ProfileClient({ noticeFromServer = "" }: { noticeFromServer?: st
   async function connect(provider: Social, intent: "link" | "replace") {
     setBusy(provider);
     setError(null);
-    try {
-      await startProvider(provider, intent);
-    } catch {
-      // Redirects back here after the provider round-trip.
+    const result = await startProvider(provider, intent);
+    if ("url" in result) {
+      window.location.assign(result.url);
+      return;
     }
+    setError(result.error);
     await load();
     setBusy(null);
   }
@@ -254,7 +255,7 @@ export function ReferralPanel() {
   return (
     <section id="referrals" className="mt-8 rounded-2xl border border-[#ececec] bg-white p-5">
       <p className="text-xs font-semibold tracking-[0.16em] text-[#8a8a8a] uppercase">Referrals</p>
-      <p className="mt-2 text-4xl font-bold">{String(data.count).padStart(2, "0")}</p>
+      <p className="mt-2 text-4xl font-bold">{data.count}</p>
       <p className="mt-2 text-sm text-[#8a8a8a]">Only a submitted whitelist application counts. You cannot refer yourself, and each account counts once.</p>
       <div className="mt-4 flex flex-col gap-2 sm:flex-row">
         <input readOnly value={link} aria-label="Referral link" onFocus={(event) => event.currentTarget.select()} className="h-11 flex-1 rounded-lg border border-black/10 px-3 font-mono text-xs" />

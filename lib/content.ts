@@ -6,13 +6,11 @@ export const navLinks = [
 ] as const;
 
 export const marqueeItems = [
-  "1/1 × 10",
-  "LEGENDARY × 20",
-  "RARE × 80",
-  "UNCOMMON × 200",
-  "COMMON × 1,356",
   "1,666 PIECES",
+  "ONE CLUB",
   "IN THE VAULT",
+  "MINT WINDOW CLOSED",
+  "THREE PLATES PUBLIC",
 ];
 
 export const roadmap = [
@@ -29,7 +27,7 @@ export const roadmap = [
   {
     index: "03",
     title: "Index",
-    body: "All 1,666 pieces, searchable by rarity. The ten 1/1s are part of that index. They are not on this page.",
+    body: "The full 1,666, searchable when the window opens. This page shows three plates.",
   },
   {
     index: "04",
@@ -45,7 +43,7 @@ export const roadmap = [
 
 export const seats = [
   { index: "01", role: "Direction", note: "The room, the order, the no." },
-  { index: "02", role: "Image", note: "Portraits, sheets, the yellow itself." },
+  { index: "02", role: "Image", note: "Portraits, sheets, the cut." },
   { index: "03", role: "World", note: "Lore, names, what the heat means." },
   { index: "04", role: "Floor", note: "Discord, the window, the people in it." },
 ] as const;
@@ -53,7 +51,7 @@ export const seats = [
 export const faqs = [
   {
     q: "What is FLOIKA?",
-    a: "A 1,666-piece portrait collection. Ten are 1/1. The editions are 20 legendary, 80 rare, 200 uncommon, and 1,356 common.",
+    a: "A 1,666-piece portrait collection. The mint window is not open.",
   },
   {
     q: "When is the mint?",
@@ -66,10 +64,6 @@ export const faqs = [
   {
     q: "How do raids work?",
     a: "Sign in, link X, and verify a like, reply, repost, quote, or follow. The server checks the X API with your login. Points land on the leaderboard. Admins post the tasks.",
-  },
-  {
-    q: "What is a 1/1?",
-    a: "A portrait with no copies. There are ten. They are part of the 1,666 and they are not shown on this page.",
   },
   {
     q: "Who is on this page?",

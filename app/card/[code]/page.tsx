@@ -31,7 +31,7 @@ export default async function CardPage({ params }: { params: Promise<{ code: str
           <div className="rounded-[22px] bg-white p-4">
             <div className="flex justify-between text-[0.65rem] font-semibold tracking-[0.16em] uppercase text-[#8a8a8a]">
               <span>FLOIKA</span>
-              <span>{data.card.tier}</span>
+              <span>Member</span>
             </div>
             <div className="relative mt-3 flex h-80 items-end justify-center rounded-2xl bg-[#f6f6f4]">
               <img src={`/api/card/${code}/art`} alt={data.character?.label || "Member plate"} className="h-full w-auto object-contain object-bottom" />
@@ -61,7 +61,6 @@ export default async function CardPage({ params }: { params: Promise<{ code: str
           </ul>
           <p className="mt-4 text-sm text-ink-soft">{data.card.chainNote}</p>
           <p className="mt-2 text-sm text-ink-soft">Chain {data.card.chainScore}/40 · Social {data.card.socialScore}/60 · source {data.card.socialSource}{data.card.rawSorsa != null ? ` · Sorsa raw ${data.card.rawSorsa}` : ""}</p>
-          <p className="mt-3 text-sm text-ink-soft">Uncommon uses three common-floor cutouts. The collection files do not include a separate uncommon plate.</p>
           <a className="mt-5 inline-flex h-11 items-center border border-ink/25 px-4 font-mono text-[0.72rem] tracking-[0.14em] uppercase" href={`/card/${code}/opengraph-image`}>
             Download PNG
           </a>

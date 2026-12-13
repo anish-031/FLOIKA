@@ -89,7 +89,9 @@ export function Nav() {
             <button type="button" className="grid h-10 w-10 place-items-center rounded-full border border-black/10 bg-white" aria-pressed={sound} aria-label={sound ? "Sound on" : "Sound off"} onClick={() => setSound((value) => !value)}>
               {sound ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
             </button>
-            {status === "authenticated" ? (
+            {status === "loading" ? (
+              <span className="h-10 w-20 rounded-full border border-black/10 bg-white" aria-hidden />
+            ) : status === "authenticated" ? (
               <>
                 <Link href="/profile" aria-label="Profile" className="grid h-10 min-w-10 place-items-center rounded-full border border-black/10 bg-white px-2 text-xs font-semibold">
                   {initials(data?.user?.name)}
