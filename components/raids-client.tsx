@@ -92,18 +92,18 @@ export function RaidsClient({ initial, signedIn }: { initial: View; signedIn: bo
           ))}
         </ul>
       </div>
-      <aside className="border border-ink/15 bg-ink p-6 text-yellow">
-        <p className="font-mono text-[0.72rem] tracking-[0.18em] uppercase text-yellow/70">Leaderboard</p>
-        {view.me ? <p className="mt-2 font-display text-4xl font-extrabold tracking-tight">{view.me.points}</p> : null}
-        {view.me ? <p className="text-sm text-yellow/70">Your points{view.me.xHandle ? ` · ${view.me.xHandle}` : ""}</p> : null}
+      <aside className="rounded-2xl border border-[#ececec] bg-white p-6">
+        <p className="text-xs font-semibold tracking-[0.16em] text-[#8a8a8a] uppercase">Leaderboard</p>
+        {view.me ? <p className="mt-2 text-4xl font-bold tracking-tight">{view.me.points}</p> : null}
+        {view.me ? <p className="text-sm text-[#8a8a8a]">Your points{view.me.xHandle ? ` · ${view.me.xHandle}` : ""}</p> : null}
         <ol className="mt-6 flex flex-col gap-3">
-          {view.leaderboard.length === 0 ? <li className="text-sm text-yellow/70">Nobody has points yet.</li> : null}
+          {view.leaderboard.length === 0 ? <li className="text-sm text-[#8a8a8a]">Nobody has points yet.</li> : null}
           {view.leaderboard.map((row) => (
-            <li key={`${row.rank}-${row.name}`} className="flex items-baseline justify-between gap-3 border-b border-yellow/15 pb-2">
+            <li key={`${row.rank}-${row.name}`} className="flex items-baseline justify-between gap-3 border-b border-black/5 pb-2">
               <span>
-                <span className="font-mono text-xs text-yellow/60">{String(row.rank).padStart(2, "0")}</span>{" "}
-                <span className="font-display text-lg">{row.name}</span>
-                {row.handle ? <span className="ml-2 text-sm text-yellow/60">{row.handle}</span> : null}
+                <span className="font-mono text-xs text-[#8a8a8a]">{String(row.rank).padStart(2, "0")}</span>{" "}
+                <span className="text-lg font-semibold">{row.name}</span>
+                {row.handle ? <span className="ml-2 text-sm text-[#8a8a8a]">{row.handle}</span> : null}
               </span>
               <span className="font-mono text-sm">{row.points}</span>
             </li>

@@ -252,19 +252,20 @@ export function ReferralPanel() {
   const origin = typeof window === "undefined" ? "" : window.location.origin;
   const link = `${origin}/wl?ref=${data.code}`;
   return (
-    <div className="mt-8 border border-ink/15 p-4">
-      <p className="font-mono text-[0.72rem] tracking-[0.16em] uppercase text-teal">Referrals</p>
-      <p className="mt-2 font-display text-3xl font-bold">{data.count}</p>
-      <p className="text-sm text-ink-soft">Counted only after the invited person submits a whitelist application. Self-referral does not count, and each account counts once.</p>
-      <p className="mt-3 break-all font-mono text-xs">{link}</p>
-      <ul className="mt-3 text-sm">
-        {data.list.length === 0 ? <li className="text-ink-soft">No completed referrals yet.</li> : null}
+    <section id="referrals" className="mt-8 rounded-2xl border border-[#ececec] bg-white p-5">
+      <p className="text-xs font-semibold tracking-[0.16em] text-[#8a8a8a] uppercase">Referrals</p>
+      <p className="mt-2 text-4xl font-bold">{String(data.count).padStart(2, "0")}</p>
+      <p className="mt-2 text-sm text-[#8a8a8a]">Only a submitted whitelist application counts. You cannot refer yourself, and each account counts once.</p>
+      <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+        <input readOnly value={link} aria-label="Referral link" onFocus={(event) => event.currentTarget.select()} className="h-11 flex-1 rounded-lg border border-black/10 px-3 font-mono text-xs" />
+        <button type="button" className="h-11 rounded-full bg-lime px-4 text-sm font-medium" onClick={() => void navigator.clipboard.writeText(link)}>Copy link</button>
+      </div>
+      <ul className="mt-4 text-sm">
+        {data.list.length === 0 ? <li className="text-[#8a8a8a]">No completed referrals yet.</li> : null}
         {data.list.map((row) => (
-          <li key={row.countedAt + row.name} className="border-t border-ink/10 py-2">
-            {row.name}
-          </li>
+          <li key={row.countedAt + row.name} className="border-t border-black/5 py-2">{row.name}</li>
         ))}
       </ul>
-    </div>
+    </section>
   );
 }
