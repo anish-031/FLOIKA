@@ -6,6 +6,16 @@ export function oauthConfigured(provider: Social) {
   return Boolean(process.env.AUTH_X_ID && process.env.AUTH_X_SECRET);
 }
 
+export const DEMO_ADMIN_SALT = "a11ce0000000000000000000000000ad";
+
+export function demoAdminEmail() {
+  const first = (process.env.ADMIN_EMAILS || "")
+    .split(",")
+    .map((item) => item.trim().toLowerCase())
+    .find(Boolean);
+  return first || null;
+}
+
 export function demoAllowed() {
   if (process.env.AUTH_DEMO === "0") return false;
   if (process.env.AUTH_DEMO === "1") return true;
@@ -24,6 +34,7 @@ export function authModes(): AuthModes {
     discord: providerMode("discord"),
     x: providerMode("x"),
     demo: demoAllowed(),
+    demoAdmin: demoAllowed() && Boolean(demoAdminEmail()),
     database: process.env.DATABASE_URL ? "postgres" : "file",
     walletConnect: Boolean(process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID && process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID.length >= 16),
   };

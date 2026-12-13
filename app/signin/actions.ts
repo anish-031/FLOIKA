@@ -5,7 +5,7 @@ import { cookies } from "next/headers";
 import { AuthError } from "next-auth";
 import { redirect } from "next/navigation";
 import { auth, signIn } from "@/lib/auth";
-import { providerMode, safeNext } from "@/lib/providers";
+import { DEMO_ADMIN_SALT, demoAdminEmail, demoAllowed, providerMode, safeNext } from "@/lib/providers";
 import { seal } from "@/lib/seal";
 import { clearPendingLink, setPendingLink } from "@/lib/store";
 import type { Social } from "@/lib/account-types";
@@ -14,6 +14,16 @@ type Intent = "login" | "link" | "replace";
 
 function isNextRedirect(error: unknown) {
   return typeof error === "object" && error !== null && "digest" in error && String((error as { digest?: unknown }).digest).includes("NEXT_REDIRECT");
+}
+
+export async function startDemoAdmin() {
+  if (!demoAllowed() || !demoAdminEmail()) redirect("/signin?error=Demo%20admin%20needs%20ADMIN_EMAILS.");
+  try {
+    await signIn("demo", { social: "google", salt: DEMO_ADMIN_SALT, role: "admin", redirectTo: "/admin/wl" });
+  } catch (error) {
+    if (isNextRedirect(error)) throw error;
+    redirect("/signin?error=Demo%20admin%20sign-in%20failed.");
+  }
 }
 
 export async function startProvider(provider: Social, intent: Intent, next?: string) {

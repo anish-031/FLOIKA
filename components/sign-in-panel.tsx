@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { AuthModes, Social } from "@/lib/account-types";
-import { startProvider } from "@/app/signin/actions";
+import { startDemoAdmin, startProvider } from "@/app/signin/actions";
 import { CropMarks } from "@/components/marks";
 
 const ROWS: { id: Social; title: string; body: string }[] = [
@@ -47,6 +47,15 @@ export function SignInPanel({ modes, error, next }: { modes: AuthModes; error?: 
           );
         })}
       </div>
+      {modes.demoAdmin ? (
+        <button
+          type="button"
+          className="mt-4 inline-flex h-11 items-center rounded-full bg-[#d6f25c] px-5 text-sm font-medium"
+          onClick={() => void startDemoAdmin()}
+        >
+          Preview as admin
+        </button>
+      ) : null}
     </div>
   );
 }

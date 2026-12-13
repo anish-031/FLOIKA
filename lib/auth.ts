@@ -4,7 +4,7 @@ import Discord from "next-auth/providers/discord";
 import Google from "next-auth/providers/google";
 import Twitter from "next-auth/providers/twitter";
 import type { Provider } from "next-auth/providers";
-import { demoAllowed, oauthConfigured } from "@/lib/providers";
+import { DEMO_ADMIN_SALT, demoAdminEmail, demoAllowed, oauthConfigured } from "@/lib/providers";
 import { resolveSignIn } from "@/lib/resolve-sign-in";
 import { authSecret } from "@/lib/secret";
 
@@ -37,13 +37,19 @@ function providers() {
         credentials: {
           social: { label: "Social", type: "text" },
           salt: { label: "Salt", type: "text" },
+          role: { label: "Role", type: "text" },
         },
         authorize: async (credentials) => {
           const social = String(credentials?.social ?? "");
           const salt = String(credentials?.salt ?? "");
-          if (!["google", "discord", "x"].includes(social)) return null;
-          if (!/^[a-f0-9]{16,64}$/.test(salt)) return null;
           if (!demoAllowed()) return null;
+          if (!/^[a-f0-9]{16,64}$/.test(salt)) return null;
+          if (String(credentials?.role ?? "") === "admin") {
+            const email = demoAdminEmail();
+            if (!email || salt !== DEMO_ADMIN_SALT) return null;
+            return { id: `google:${DEMO_ADMIN_SALT}`, name: "Demo admin", email, image: null };
+          }
+          if (!["google", "discord", "x"].includes(social)) return null;
           const names = { google: "Demo on Google", discord: "Demo on Discord", x: "Demo on X" } as const;
           return {
             id: `${social}:${salt}`,

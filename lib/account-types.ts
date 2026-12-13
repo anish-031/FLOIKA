@@ -62,6 +62,7 @@ export type AuthModes = {
   discord: "live" | "demo" | "off";
   x: "live" | "demo" | "off";
   demo: boolean;
+  demoAdmin: boolean;
   database: "postgres" | "file";
   walletConnect: boolean;
 };
