@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { statusLabel } from "@/lib/wl";
+import { statusLabel } from "@/lib/status-label";
 
 export function WlStatusBadge({ initial, href }: { initial: string; href: string }) {
   const [status, setStatus] = useState(initial);

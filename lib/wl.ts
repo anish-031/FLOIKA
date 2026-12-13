@@ -4,6 +4,9 @@ import { verifyRaid } from "@/lib/x-raids";
 import { getXIdentity } from "@/lib/store";
 import { loadCast } from "@/lib/slots";
 import { scoreMember } from "@/lib/score";
+import { statusLabel } from "@/lib/status-label";
+
+export { statusLabel };
 
 export type QuestState = "open" | "verified" | "pending";
 export type QuestSource = "x" | "attest" | null;
@@ -111,14 +114,6 @@ export function normalizeSettings(raw: Partial<WlSettings> | null | undefined): 
     fcfsSpots: clampInt(merged.fcfsSpots, base.fcfsSpots),
     open: merged.open !== false,
   };
-}
-
-export function statusLabel(status: string) {
-  if (status === "approved_gtd" || status === "approved") return "Approved for GTD";
-  if (status === "approved_fcfs") return "Approved for FCFS";
-  if (status === "rejected") return "Rejected";
-  if (status === "pending" || status === "submitted") return "Pending";
-  return "In progress";
 }
 
 export async function getSettings(): Promise<WlSettings> {
