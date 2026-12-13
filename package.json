@@ -6,7 +6,7 @@
     "dev": "next dev",
     "dev:preview": "next dev -H 0.0.0.0 -p 43123",
     "ingest": "python3 scripts/ingest_art.py",
-    "build": "next build",
+    "build": "node scripts/migrate.mjs && next build",
     "start": "next start",
     "lint": "eslint",
     "postinstall": "prisma generate",

@@ -81,7 +81,8 @@ export async function prismaGetDoc<T>(key: string): Promise<T | null> {
     const row = await db.memberCard.findUnique({ where: { userId: key.slice("card:".length) } });
     return row ? (cardFrom(row) as T) : null;
   }
-  return null;
+  const stored = await db.kv.findUnique({ where: { key } });
+  return stored ? (stored.value as T) : null;
 }
 
 export async function prismaSetDoc(key: string, value: unknown) {
@@ -178,7 +179,13 @@ export async function prismaSetDoc(key: string, value: unknown) {
       create: { ...card, computedAt: new Date(card.computedAt) },
       update: { ...card, computedAt: new Date(card.computedAt) },
     });
+    return;
   }
+  await db.kv.upsert({
+    where: { key },
+    create: { key, value: value as object },
+    update: { value: value as object },
+  });
 }
 
 export async function prismaListDocs<T>(prefix: string): Promise<{ key: string; value: T }[]> {

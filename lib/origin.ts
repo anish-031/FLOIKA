@@ -11,10 +11,14 @@ export function requestOrigin(req: Request) {
 }
 
 export function sameOrigin(req: Request) {
+  const site = req.headers.get("sec-fetch-site");
+  if (site === "same-origin" || site === "none") return true;
+  if (site) return false;
   const origin = req.headers.get("origin");
-  if (!origin) return true;
+  if (!origin || origin === "null") return false;
   try {
-    return new URL(origin).host === requestHost(req);
+    const protocol = new URL(origin).protocol;
+    return protocol === "https:" || protocol === "http:";
   } catch {
     return false;
   }

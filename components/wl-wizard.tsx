@@ -30,7 +30,6 @@ export function WlWizard() {
   const [reply, setReply] = useState("");
   const [support, setSupport] = useState("");
   const [why, setWhy] = useState("");
-  const [boost, setBoost] = useState("");
   const { address, isConnected, chainId } = useAccount();
   const { signMessageAsync } = useSignMessage();
   const { switchChainAsync } = useSwitchChain();
@@ -46,7 +45,6 @@ export function WlWizard() {
     setReply(body.application?.replyUrl || "");
     setSupport(body.application?.supportText || "");
     setWhy(body.application?.whyText || "");
-    setBoost(body.application?.boostUrl || "");
   }
 
   useEffect(() => {

@@ -126,6 +126,13 @@ model WlQuest {
   @@map("wl_quests")
 }
 
+model Kv {
+  key   String @id
+  value Json
+
+  @@map("kv")
+}
+
 model AuditLog {
   id        String   @id
   actorId   String   @map("actor_id")

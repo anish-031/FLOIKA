@@ -24,7 +24,7 @@ const rows = [
 let task: Promise<void> | null = null;
 
 export function ensureDemoShowcase() {
-  if (!demoAllowed() || process.env.DATABASE_URL) return Promise.resolve();
+  if (!demoAllowed()) return Promise.resolve();
   if (!task) {
     task = seed().catch((error) => {
       task = null;
